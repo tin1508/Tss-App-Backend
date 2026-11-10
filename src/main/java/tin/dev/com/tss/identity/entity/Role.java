@@ -1,0 +1,29 @@
+package tin.dev.com.tss.identity.entity;
+
+import java.util.Set;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Table;
+
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@Table(name = "roles")
+@Entity
+public class Role {
+    @Id
+    String name;
+
+    String description;
+
+    @ManyToMany
+    Set<Permission> permissions;
+}
