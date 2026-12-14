@@ -10,8 +10,6 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import tin.dev.com.tss.order.enums.OrderStatus;
-import tin.dev.com.tss.identity.entity.User;
-import tin.dev.com.tss.store.entity.Store;
 
 @Getter
 @Setter
@@ -30,13 +28,21 @@ public class Order {
     BigDecimal totalAmount;
     String paymentMethod;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "store_id", unique = true)
-    Store store;
+    @Column(nullable = false)
+    String storeId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cashier_id", nullable = false)
-    User cashier;
+    @Column(unique = true)
+    String code;
+
+    String mode;
+    Integer days;
+    String detail;
+    BigDecimal subtotal;
+    BigDecimal fee;
+
+    @Column(nullable = false)
+    String cashierId;
+
 
     String deviceName;
 

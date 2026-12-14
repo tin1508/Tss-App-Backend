@@ -8,7 +8,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import tin.dev.com.tss.identity.dto.request.RegisterStoreOwnerRequest;
+import tin.dev.com.tss.identity.internal.dto.request.RegisterStoreOwnerRequest;
 import tin.dev.com.tss.store.dto.request.StoreUpdateRequest;
 import tin.dev.com.tss.store.dto.response.StoreResponse;
 import tin.dev.com.tss.store.entity.Store;

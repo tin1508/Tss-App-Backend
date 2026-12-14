@@ -6,8 +6,6 @@ import jakarta.persistence.*;
 
 import lombok.*;
 import lombok.experimental.FieldDefaults;
-import tin.dev.com.tss.order.entity.Order;
-import tin.dev.com.tss.identity.entity.User;
 
 @Getter
 @Setter
@@ -22,15 +20,8 @@ public class Store {
     @GeneratedValue(strategy = GenerationType.UUID)
     String id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "owner_id", nullable = false)
-    User owner;
-
-    @OneToMany(mappedBy = "workingStore", fetch = FetchType.LAZY)
-    Set<User> staffMembers;
-
-    @OneToMany(mappedBy = "store", fetch = FetchType.LAZY)
-    Set<Order> orders;
+    @Column(nullable = false)
+    String ownerId;
 
     @OneToMany(mappedBy = "store", fetch = FetchType.LAZY)
     Set<StoreInventory> inventories;

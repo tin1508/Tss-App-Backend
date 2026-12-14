@@ -5,5 +5,9 @@ import org.springframework.stereotype.Repository;
 
 import tin.dev.com.tss.store.entity.Store;
 
+import java.util.Optional;
+
 @Repository
-public interface StoreRepository extends JpaRepository<Store, String> {}
+public interface StoreRepository extends JpaRepository<Store, String> {
+    Optional<Store> findByOwnerId(String ownerId);
+}

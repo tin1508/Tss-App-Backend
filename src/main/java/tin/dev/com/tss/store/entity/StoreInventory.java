@@ -7,7 +7,6 @@ import jakarta.persistence.*;
 
 import lombok.*;
 import lombok.experimental.FieldDefaults;
-import tin.dev.com.tss.product.entity.Product;
 
 @Getter
 @Setter
@@ -15,7 +14,7 @@ import tin.dev.com.tss.product.entity.Product;
 @NoArgsConstructor
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@Table(name = "store_inventory", uniqueConstraints = @UniqueConstraint(columnNames = {"store_id", "item_id"}))
+@Table(name = "store_inventory",  uniqueConstraints = @UniqueConstraint(columnNames = {"store_id", "product_id"}))
 @Entity
 public class StoreInventory {
     @Id
@@ -26,9 +25,8 @@ public class StoreInventory {
     @JoinColumn(name = "store_id", nullable = false)
     Store store;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "item_id", nullable = false)
-    Product product;
+    @Column(nullable = false)
+    String productId;
 
     @Builder.Default
     Integer stockQuantity = 0;
