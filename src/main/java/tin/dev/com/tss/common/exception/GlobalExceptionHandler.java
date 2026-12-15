@@ -20,6 +20,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(value = Exception.class)
     ResponseEntity<ApiResponse> handleRuntimeException(RuntimeException ex) {
+        log.error("Unhandled exception", ex);
         ErrorCode errorCode = ErrorCode.UNCATEGORIZED;
         return ResponseEntity.status(errorCode.getHttpStatus())
                 .body(ApiResponse.builder()

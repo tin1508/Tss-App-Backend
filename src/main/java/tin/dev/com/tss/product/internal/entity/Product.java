@@ -1,5 +1,6 @@
 package tin.dev.com.tss.product.internal.entity;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Set;
 
@@ -33,22 +34,26 @@ public class Product {
     @Column(unique = true)
     String barcode;
 
-    String costPrice;
+    @Column(nullable = false, precision = 19, scale = 2)
+    BigDecimal costPrice;
+
+    @Column(nullable = false, precision = 19, scale = 2)
+    BigDecimal sellingPrice;
+
+
     String unit;
     String description;
     String imageUrl;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "owner_id", nullable = false)
-    User owner;
+    @Column(nullable = false)
+    String storeId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id", nullable = false)
-    Category category;
+    @Column(nullable = false)
+    String categoryId;
 
-    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    Set<StoreInventory> storeInventories;
-
+    @Column(nullable = false, updatable = false)
     Instant createdAt;
+
+    @Column(nullable = false)
     Instant updatedAt;
 }

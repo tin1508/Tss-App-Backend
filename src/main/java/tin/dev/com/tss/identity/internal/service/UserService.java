@@ -61,7 +61,7 @@ public class UserService {
 
         var store = storeMapper.toStore(request);
 
-        store.setOwner(storeOwner);
+        store.setOwnerId(storeOwner.getId());
 
         storeRepository.save(store);
         return userMapper.toUserResponse(storeOwner);

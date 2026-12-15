@@ -23,14 +23,10 @@ public class Category {
     @GeneratedValue(strategy = GenerationType.UUID)
     String id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "owner_id", nullable = false)
-    User owner;
+    @Column(nullable = false)
+    String ownerId;
 
     String categoryName;
     Instant createdAt;
     Instant updatedAt;
-
-    @OneToMany(mappedBy = "category", fetch = FetchType.LAZY)
-    Set<Product> products;
 }

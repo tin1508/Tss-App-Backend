@@ -25,9 +25,10 @@ public class OrderItem {
     @JoinColumn(name = "order_id", nullable = false)
     Order order;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "item_id", nullable = false)
-    Product product;
+    @Column(nullable = false)
+    String productId;
+
+    String productName;
 
     Integer quantity;
     BigDecimal price;

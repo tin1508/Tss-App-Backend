@@ -11,9 +11,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import tin.dev.com.tss.identity.internal.dto.request.RegisterStoreOwnerRequest;
+import tin.dev.com.tss.product.internal.dto.response.ProductResponse;
 import tin.dev.com.tss.store.dto.request.StoreUpdateRequest;
 import tin.dev.com.tss.common.response.ApiResponse;
+import tin.dev.com.tss.store.dto.response.StoreProductResponse;
 import tin.dev.com.tss.store.dto.response.StoreResponse;
+import tin.dev.com.tss.store.dto.response.StoreSummaryResponse;
+import tin.dev.com.tss.store.service.StoreCatalogService;
 import tin.dev.com.tss.store.service.StoreService;
 
 @Slf4j
@@ -23,7 +27,21 @@ import tin.dev.com.tss.store.service.StoreService;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class StoreController {
     StoreService storeService;
+    StoreCatalogService storeCatalogService;
 
+    @GetMapping("/me")
+    ApiResponse<StoreSummaryResponse> myStore(){
+        return ApiResponse.<StoreSummaryResponse>builder()
+                .result(storeCatalogService.myStore())
+                .build();
+    }
+
+    @GetMapping("/{storeId}/products")
+    ApiResponse<List<StoreProductResponse>> listProducts(@PathVariable String storeId){
+        return ApiResponse.<List<StoreProductResponse>>builder()
+                .result(storeCatalogService.listProducts(storeId))
+                .build();
+    }
     @PostMapping
     ApiResponse<StoreResponse> createStore(@RequestBody @Valid RegisterStoreOwnerRequest request) {
         return ApiResponse.<StoreResponse>builder()

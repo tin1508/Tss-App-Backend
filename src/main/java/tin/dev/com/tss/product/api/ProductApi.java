@@ -1,8 +1,12 @@
 package tin.dev.com.tss.product.api;
 
 
-import tin.dev.com.tss.product.internal.dto.response.ProductResponse;
+import tin.dev.com.tss.product.api.dto.ProductSummary;
+
+import java.util.Collection;
+import java.util.List;
 
 public interface ProductApi {
-    ProductResponse getProductById(String productId);
+    ProductSummary getProductById(String productId);
+    List<ProductSummary> getProductsByIds(Collection<String> productIds);
 }
