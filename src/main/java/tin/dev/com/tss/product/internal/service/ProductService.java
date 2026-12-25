@@ -8,11 +8,11 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import tin.dev.com.tss.product.internal.dto.response.ProductResponse;
-import tin.dev.com.tss.product.internal.dto.request.ProductUpdateRequest;
-import tin.dev.com.tss.product.internal.dto.request.ProductCreationRequest;
 import tin.dev.com.tss.common.exception.AppException;
 import tin.dev.com.tss.common.exception.ErrorCode;
+import tin.dev.com.tss.product.internal.dto.request.ProductCreationRequest;
+import tin.dev.com.tss.product.internal.dto.request.ProductUpdateRequest;
+import tin.dev.com.tss.product.internal.dto.response.ProductResponse;
 import tin.dev.com.tss.product.internal.mapper.ProductMapper;
 import tin.dev.com.tss.product.internal.repository.ProductRepository;
 
@@ -49,6 +49,8 @@ public class ProductService {
     }
 
     public List<ProductResponse> getItems() {
-        return itemRepository.findAll().stream().map(productMapper::toItemResponse).toList();
+        return itemRepository.findAll().stream()
+                .map(productMapper::toItemResponse)
+                .toList();
     }
 }

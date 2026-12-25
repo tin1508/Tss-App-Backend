@@ -8,8 +8,8 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import tin.dev.com.tss.identity.internal.dto.request.PermissionRequest;
 import tin.dev.com.tss.common.response.ApiResponse;
+import tin.dev.com.tss.identity.internal.dto.request.PermissionRequest;
 import tin.dev.com.tss.identity.internal.dto.response.PermissionResponse;
 import tin.dev.com.tss.identity.internal.service.PermissionService;
 

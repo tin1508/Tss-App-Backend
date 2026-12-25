@@ -43,7 +43,6 @@ public class Order {
     @Column(nullable = false)
     String cashierId;
 
-
     String deviceName;
 
     @Enumerated(EnumType.STRING)

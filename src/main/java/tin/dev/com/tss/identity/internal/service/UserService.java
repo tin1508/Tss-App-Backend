@@ -9,12 +9,14 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.transaction.annotation.Transactional;
+import tin.dev.com.tss.common.exception.AppException;
+import tin.dev.com.tss.common.exception.ErrorCode;
 import tin.dev.com.tss.identity.internal.constant.PredefinedRole;
 import tin.dev.com.tss.identity.internal.dto.request.RegisterStoreOwnerRequest;
 import tin.dev.com.tss.identity.internal.dto.request.UserCreationRequest;
@@ -22,13 +24,11 @@ import tin.dev.com.tss.identity.internal.dto.request.UserUpdateRequest;
 import tin.dev.com.tss.identity.internal.dto.response.UserResponse;
 import tin.dev.com.tss.identity.internal.entity.Role;
 import tin.dev.com.tss.identity.internal.entity.User;
-import tin.dev.com.tss.common.exception.AppException;
-import tin.dev.com.tss.common.exception.ErrorCode;
-import tin.dev.com.tss.store.mapper.StoreMapper;
 import tin.dev.com.tss.identity.internal.mapper.UserMapper;
 import tin.dev.com.tss.identity.internal.repository.RoleRepository;
-import tin.dev.com.tss.store.repository.StoreRepository;
 import tin.dev.com.tss.identity.internal.repository.UserRepository;
+import tin.dev.com.tss.store.mapper.StoreMapper;
+import tin.dev.com.tss.store.repository.StoreRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -51,9 +51,10 @@ public class UserService {
         storeOwner.setUsername(request.email());
         storeOwner.setPassword(passwordEncoder.encode(request.password()));
 
-        //assign STORE_OWNER role
-        Role storeOwnerRole = roleRepository.findById(PredefinedRole.STORE_OWNER_ROLE)
-                        .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_EXISTED));
+        // assign STORE_OWNER role
+        Role storeOwnerRole = roleRepository
+                .findById(PredefinedRole.STORE_OWNER_ROLE)
+                .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_EXISTED));
 
         storeOwner.addRole(storeOwnerRole);
 
@@ -87,7 +88,7 @@ public class UserService {
                 user.setUsername(request.username());
             }
         }
-        if(request.password() != null && !request.password().isBlank()){
+        if (request.password() != null && !request.password().isBlank()) {
             user.setPassword(passwordEncoder.encode(request.password()));
         }
         var roles = roleRepository.findAllById(request.roles());
@@ -105,7 +106,7 @@ public class UserService {
         return userMapper.toUserResponse(user);
     }
 
-    //@PreAuthorize("hasRole('ADMIN')")
+    // @PreAuthorize("hasRole('ADMIN')")
     @PreAuthorize("hasAuthority('CREATE_STORE_OWNER')")
     public List<UserResponse> getUsers() {
         log.info("In method get Users");
@@ -125,7 +126,9 @@ public class UserService {
         String name = Objects.requireNonNull(context.getAuthentication(), "User has not logged in yet.")
                 .getName();
 
-        User user = userRepository.findByEmailOrUsername(name, name).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        User user = userRepository
+                .findByEmailOrUsername(name, name)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         return userMapper.toUserResponse(user);
     }

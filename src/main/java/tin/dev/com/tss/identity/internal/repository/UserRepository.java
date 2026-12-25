@@ -7,7 +7,6 @@ import org.springframework.stereotype.Repository;
 
 import tin.dev.com.tss.identity.internal.entity.User;
 
-
 @Repository
 public interface UserRepository extends JpaRepository<User, String> {
 
@@ -16,5 +15,6 @@ public interface UserRepository extends JpaRepository<User, String> {
     boolean existsByEmail(String email);
 
     Optional<User> findByEmailOrUsername(String email, String userName);
+
     Optional<User> findByUsername(String username);
 }

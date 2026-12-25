@@ -14,6 +14,7 @@ import lombok.experimental.FieldDefaults;
 public class ApiResponse<T> {
     @Builder.Default
     String code = "SUCCESS";
+
     String message;
     T result;
 }

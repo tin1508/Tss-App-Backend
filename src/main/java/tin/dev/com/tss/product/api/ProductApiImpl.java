@@ -1,26 +1,27 @@
 package tin.dev.com.tss.product.api;
 
-import lombok.RequiredArgsConstructor;
+import java.util.Collection;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
 import tin.dev.com.tss.common.exception.AppException;
 import tin.dev.com.tss.common.exception.ErrorCode;
 import tin.dev.com.tss.product.api.dto.ProductSummary;
 import tin.dev.com.tss.product.internal.entity.Product;
 import tin.dev.com.tss.product.internal.repository.ProductRepository;
 
-import java.util.Collection;
-import java.util.List;
-
 @Service
 @RequiredArgsConstructor
-public class ProductApiImpl implements ProductApi{
+public class ProductApiImpl implements ProductApi {
 
     private final ProductRepository productRepository;
 
     @Override
     @Transactional(readOnly = true)
-    public ProductSummary getProductById(String productId){
+    public ProductSummary getProductById(String productId) {
         return productRepository
                 .findById(productId)
                 .map(ProductApiImpl::toSummary)
@@ -35,7 +36,6 @@ public class ProductApiImpl implements ProductApi{
                 .map(ProductApiImpl::toSummary)
                 .toList();
     }
-
 
     private static ProductSummary toSummary(Product p) {
         return new ProductSummary(

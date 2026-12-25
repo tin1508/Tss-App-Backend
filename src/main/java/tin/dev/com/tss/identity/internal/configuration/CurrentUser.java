@@ -4,6 +4,7 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+
 import tin.dev.com.tss.common.exception.AppException;
 import tin.dev.com.tss.common.exception.ErrorCode;
 import tin.dev.com.tss.identity.api.dto.UserSummary;
@@ -18,36 +19,28 @@ public class CurrentUser {
         this.userRepository = userRepository;
     }
 
-
-    public String getCurrentUsername(){
+    public String getCurrentUsername() {
         return getAuthentication().getName();
     }
 
-    public UserSummary getCurrentUser(){
+    public UserSummary getCurrentUser() {
         String username = getCurrentUsername();
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() ->
-                        new AppException(ErrorCode.USER_NOT_EXISTED));
+        User user =
+                userRepository.findByUsername(username).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         return new UserSummary(
-                user.getId(),
-                user.getUsername(),
-                user.getFullName(),
-                user.getAvatarUrl(),
-                user.isActive()
-        );
+                user.getId(), user.getUsername(), user.getFullName(), user.getAvatarUrl(), user.isActive());
     }
 
     public boolean hasRole(String role) {
         Authentication auth = getAuthentication();
         String expected = role.startsWith("ROLE_") ? role : "ROLE_" + role;
-        return auth.getAuthorities().stream()
-                .anyMatch(authority -> expected.equals(authority.getAuthority()));
+        return auth.getAuthorities().stream().anyMatch(authority -> expected.equals(authority.getAuthority()));
     }
 
-    private Authentication getAuthentication(){
+    private Authentication getAuthentication() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if(auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken){
+        if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
             throw new AppException(ErrorCode.UNAUTHORIZED);
         }
 

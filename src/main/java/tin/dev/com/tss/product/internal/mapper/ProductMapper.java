@@ -5,9 +5,9 @@ import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
-import tin.dev.com.tss.product.internal.dto.response.ProductResponse;
 import tin.dev.com.tss.product.internal.dto.request.ProductCreationRequest;
 import tin.dev.com.tss.product.internal.dto.request.ProductUpdateRequest;
+import tin.dev.com.tss.product.internal.dto.response.ProductResponse;
 import tin.dev.com.tss.product.internal.entity.Product;
 
 @Mapper(componentModel = "spring")

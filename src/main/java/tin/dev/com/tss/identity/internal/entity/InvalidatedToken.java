@@ -1,12 +1,13 @@
 package tin.dev.com.tss.identity.internal.entity;
 
+import java.time.Instant;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+
 import lombok.*;
 import lombok.experimental.FieldDefaults;
-
-import java.time.Instant;
 
 @Getter
 @Setter
@@ -19,5 +20,6 @@ import java.time.Instant;
 public class InvalidatedToken {
     @Id
     String id;
+
     Instant expiryTime;
 }

@@ -6,7 +6,6 @@ import jakarta.persistence.*;
 
 import lombok.*;
 import lombok.experimental.FieldDefaults;
-import tin.dev.com.tss.product.internal.entity.Product;
 
 @Getter
 @Setter

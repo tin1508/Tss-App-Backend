@@ -19,8 +19,8 @@ public class User {
     @GeneratedValue(strategy = GenerationType.UUID)
     String id;
 
-    //store owner's personal email
-    //staff account may not need an email
+    // store owner's personal email
+    // staff account may not need an email
     @Column(unique = true)
     String email;
 
@@ -43,7 +43,6 @@ public class User {
     @Column(length = 500)
     String avatarUrl;
 
-
     String authProvider;
 
     @Setter
@@ -60,13 +59,13 @@ public class User {
     Instant updatedAt;
 
     @PrePersist
-    protected void onCreate(){
+    protected void onCreate() {
         this.createdAt = Instant.now();
         this.updatedAt = Instant.now();
     }
 
     @PreUpdate
-    protected void onUpdate(){
+    protected void onUpdate() {
         this.updatedAt = Instant.now();
     }
 
@@ -80,8 +79,7 @@ public class User {
             String fullName,
             String avatarUrl,
             String authProvider,
-            Set<Role> roles
-    ) {
+            Set<Role> roles) {
         this.email = email;
         this.emailVerified = emailVerified;
         this.phoneNumber = phone;
@@ -96,18 +94,19 @@ public class User {
         this.isActive = false;
     }
 
-    public void addRole(Role role){
+    public void addRole(Role role) {
         this.roles.add(role);
     }
 
-    public void removeRole(Role role){
+    public void removeRole(Role role) {
         this.roles.remove(role);
     }
 
-    public void activate(){
+    public void activate() {
         this.isActive = true;
     }
-    public void deactivate(){
+
+    public void deactivate() {
         this.isActive = false;
     }
 }

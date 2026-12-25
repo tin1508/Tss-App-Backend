@@ -7,5 +7,5 @@ public class PredefinedRole {
     public static final String MANAGER_ROLE = "MANAGER";
     public static final String STAFF_ROLE = "STAFF";
 
-    private PredefinedRole(){}
+    private PredefinedRole() {}
 }

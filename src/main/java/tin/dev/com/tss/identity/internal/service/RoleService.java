@@ -1,5 +1,8 @@
 package tin.dev.com.tss.identity.internal.service;
 
+import java.util.HashSet;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
 import lombok.AccessLevel;
@@ -11,9 +14,6 @@ import tin.dev.com.tss.identity.internal.dto.response.RoleResponse;
 import tin.dev.com.tss.identity.internal.mapper.RoleMapper;
 import tin.dev.com.tss.identity.internal.repository.PermissionRepository;
 import tin.dev.com.tss.identity.internal.repository.RoleRepository;
-
-import java.util.HashSet;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -35,11 +35,11 @@ public class RoleService {
         return roleMapper.toRoleResponse(role);
     }
 
-    public List<RoleResponse> getAll(){
+    public List<RoleResponse> getAll() {
         return roleRepository.findAll().stream().map(roleMapper::toRoleResponse).toList();
     }
 
-    public void delete(String role){
+    public void delete(String role) {
         roleRepository.deleteById(role);
     }
 }

@@ -13,6 +13,4 @@ public record SlipResponse(
         BigDecimal subtotal,
         BigDecimal fee,
         BigDecimal total,
-        List<OrderItemResponse> items
-) {
-}
+        List<OrderItemResponse> items) {}

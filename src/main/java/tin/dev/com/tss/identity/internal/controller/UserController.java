@@ -11,10 +11,10 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import tin.dev.com.tss.common.response.ApiResponse;
 import tin.dev.com.tss.identity.internal.dto.request.RegisterStoreOwnerRequest;
 import tin.dev.com.tss.identity.internal.dto.request.UserCreationRequest;
 import tin.dev.com.tss.identity.internal.dto.request.UserUpdateRequest;
-import tin.dev.com.tss.common.response.ApiResponse;
 import tin.dev.com.tss.identity.internal.dto.response.UserResponse;
 import tin.dev.com.tss.identity.internal.service.UserService;
 

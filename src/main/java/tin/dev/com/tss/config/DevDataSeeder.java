@@ -1,4 +1,3 @@
 package tin.dev.com.tss.config;
 
-public class DevDataSeeder {
-}
+public class DevDataSeeder {}

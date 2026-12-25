@@ -14,7 +14,7 @@ import lombok.experimental.FieldDefaults;
 @NoArgsConstructor
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@Table(name = "store_inventory",  uniqueConstraints = @UniqueConstraint(columnNames = {"store_id", "product_id"}))
+@Table(name = "store_inventory", uniqueConstraints = @UniqueConstraint(columnNames = {"store_id", "product_id"}))
 @Entity
 public class StoreInventory {
     @Id

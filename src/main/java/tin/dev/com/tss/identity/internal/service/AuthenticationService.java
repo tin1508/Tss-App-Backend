@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
@@ -25,7 +26,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.util.CollectionUtils;
+import tin.dev.com.tss.common.exception.AppException;
+import tin.dev.com.tss.common.exception.ErrorCode;
 import tin.dev.com.tss.identity.internal.dto.request.AuthenticationRequest;
 import tin.dev.com.tss.identity.internal.dto.request.IntrospectRequest;
 import tin.dev.com.tss.identity.internal.dto.request.LogoutRequest;
@@ -34,8 +36,6 @@ import tin.dev.com.tss.identity.internal.dto.response.AuthenticationResponse;
 import tin.dev.com.tss.identity.internal.dto.response.IntrospectResponse;
 import tin.dev.com.tss.identity.internal.entity.InvalidatedToken;
 import tin.dev.com.tss.identity.internal.entity.User;
-import tin.dev.com.tss.common.exception.AppException;
-import tin.dev.com.tss.common.exception.ErrorCode;
 import tin.dev.com.tss.identity.internal.repository.InvalidatedTokenRepository;
 import tin.dev.com.tss.identity.internal.repository.UserRepository;
 
@@ -65,15 +65,13 @@ public class AuthenticationService {
         var token = request.token();
         boolean isValid = true;
 
-        try{
+        try {
             verifyToken(token, false);
-        }catch (AppException ex){
+        } catch (AppException ex) {
             isValid = false;
         }
 
-        return IntrospectResponse.builder()
-                .valid(isValid)
-                .build();
+        return IntrospectResponse.builder().valid(isValid).build();
     }
 
     @Transactional
@@ -93,16 +91,17 @@ public class AuthenticationService {
         return AuthenticationResponse.builder()
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
-                .authenticated(true).build();
+                .authenticated(true)
+                .build();
     }
 
     public AuthenticationResponse refreshToken(RefreshTokenRequest request) throws ParseException, JOSEException {
 
-        //verify the refresh token
+        // verify the refresh token
         var signedJwt = verifyToken(request.token(), true);
         var claims = signedJwt.getJWTClaimsSet();
 
-        //extract token information
+        // extract token information
         var jit = claims.getJWTID();
         var expiryTime = claims.getExpirationTime();
         var username = claims.getSubject();
@@ -113,15 +112,16 @@ public class AuthenticationService {
                 .build();
         invalidatedTokenRepository.save(invalidatedToken);
 
-        var user = userRepository.findByEmailOrUsername(username, username)
+        var user = userRepository
+                .findByEmailOrUsername(username, username)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        //check user status
-        if(!user.isActive()){
+        // check user status
+        if (!user.isActive()) {
             throw new AppException(ErrorCode.USER_NOT_ACTIVE);
         }
 
-        //generate new tokens
+        // generate new tokens
         var accessToken = generateAccessToken(user);
         var refreshToken = generateRefreshToken(user);
 
@@ -133,7 +133,7 @@ public class AuthenticationService {
     }
 
     public void logout(LogoutRequest request) throws ParseException, JOSEException {
-        try{
+        try {
             var signToken = verifyToken(request.token(), true);
             String jit = signToken.getJWTClaimsSet().getJWTID();
             Date expiryTime = signToken.getJWTClaimsSet().getExpirationTime();
@@ -143,7 +143,7 @@ public class AuthenticationService {
                     .expiryTime(expiryTime.toInstant())
                     .build();
             invalidatedTokenRepository.save(invalidatedToken);
-        }catch(AppException ex){
+        } catch (AppException ex) {
             log.info("Token already expired");
         }
     }
@@ -153,15 +153,20 @@ public class AuthenticationService {
 
         SignedJWT signedJWT = SignedJWT.parse(token);
 
-        Date expiryTime = (isRefresh) ? new Date(signedJWT.getJWTClaimsSet().
-                getExpirationTime().toInstant().plus(REFRESH_TOKEN_DURATION, ChronoUnit.SECONDS).toEpochMilli())
+        Date expiryTime = (isRefresh)
+                ? new Date(signedJWT
+                        .getJWTClaimsSet()
+                        .getExpirationTime()
+                        .toInstant()
+                        .plus(REFRESH_TOKEN_DURATION, ChronoUnit.SECONDS)
+                        .toEpochMilli())
                 : signedJWT.getJWTClaimsSet().getExpirationTime();
 
         var verified = signedJWT.verify(verifier);
-        if(!(verified && expiryTime.toInstant().isAfter(Instant.now()))){
+        if (!(verified && expiryTime.toInstant().isAfter(Instant.now()))) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
-        if(invalidatedTokenRepository.existsById(signedJWT.getJWTClaimsSet().getJWTID())){
+        if (invalidatedTokenRepository.existsById(signedJWT.getJWTClaimsSet().getJWTID())) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
         return signedJWT;
@@ -170,10 +175,10 @@ public class AuthenticationService {
     private String generateAccessToken(User user) {
         return generateToken(user, "access", ACCESS_TOKEN_DURATION);
     }
+
     private String generateRefreshToken(User user) {
         return generateToken(user, "refresh", REFRESH_TOKEN_DURATION);
     }
-
 
     private String generateToken(User user, String tokenType, long expirationTime) {
         // create header and use HS512 to sign token
@@ -185,7 +190,8 @@ public class AuthenticationService {
                 .subject(user.getUsername()) // identify who is logging in
                 .issuer("tindev.com") // domain name
                 .issueTime(new Date()) // issued time
-                .expirationTime(new Date(Instant.now().plus(expirationTime, ChronoUnit.SECONDS).toEpochMilli()))
+                .expirationTime(new Date(
+                        Instant.now().plus(expirationTime, ChronoUnit.SECONDS).toEpochMilli()))
                 .jwtID(UUID.randomUUID().toString())
                 .claim("scope", buildScope(user))
                 .claim("type", tokenType)
@@ -206,10 +212,10 @@ public class AuthenticationService {
     private String buildScope(User user) {
         StringJoiner stringJoiner = new StringJoiner(" ");
 
-        if(!CollectionUtils.isEmpty(user.getRoles())){
+        if (!CollectionUtils.isEmpty(user.getRoles())) {
             user.getRoles().forEach(role -> {
                 stringJoiner.add("ROLE_" + role.getName());
-                if(!CollectionUtils.isEmpty(role.getPermissions()))
+                if (!CollectionUtils.isEmpty(role.getPermissions()))
                     role.getPermissions().forEach(permission -> stringJoiner.add(permission.getName()));
             });
         }
