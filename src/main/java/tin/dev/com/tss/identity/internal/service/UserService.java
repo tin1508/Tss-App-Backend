@@ -50,6 +50,7 @@ public class UserService {
 
         storeOwner.setUsername(request.email());
         storeOwner.setPassword(passwordEncoder.encode(request.password()));
+        storeOwner.activate();
 
         // assign STORE_OWNER role
         Role storeOwnerRole = roleRepository

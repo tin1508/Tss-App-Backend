@@ -87,6 +87,7 @@ public class ApplicationInitConfig {
                 .authProvider("LOCAL")
                 .build();
 
+        admin.activate();
         admin.addRole(adminRole);
         userRepository.save(admin);
         log.info("Initial administrator account created successfully.");
