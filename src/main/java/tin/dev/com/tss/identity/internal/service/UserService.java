@@ -2,11 +2,9 @@ package tin.dev.com.tss.identity.internal.service;
 
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 
 import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +15,8 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import tin.dev.com.tss.common.exception.AppException;
 import tin.dev.com.tss.common.exception.ErrorCode;
+import tin.dev.com.tss.identity.api.annotation.IsAdmin;
+import tin.dev.com.tss.identity.internal.configuration.CurrentUser;
 import tin.dev.com.tss.identity.internal.constant.PredefinedRole;
 import tin.dev.com.tss.identity.internal.dto.request.RegisterStoreOwnerRequest;
 import tin.dev.com.tss.identity.internal.dto.request.UserCreationRequest;
@@ -41,6 +41,7 @@ public class UserService {
     StoreRepository storeRepository;
     RoleRepository roleRepository;
     PasswordEncoder passwordEncoder;
+    CurrentUser currentUser;
 
     // create a new store owner
     @Transactional
@@ -70,7 +71,9 @@ public class UserService {
         return userMapper.toUserResponse(storeOwner);
     }
 
+
     @Transactional
+    @IsAdmin
     public UserResponse createUser(UserCreationRequest request) {
         if (userRepository.existsByUsername(request.username())) throw new AppException(ErrorCode.USER_EXISTED);
         User user = userMapper.toUser(request);
@@ -80,6 +83,8 @@ public class UserService {
         return userMapper.toUserResponse(userRepository.save(user));
     }
 
+    @Transactional
+    @IsAdmin
     public UserResponse updateUser(String userId, UserUpdateRequest request) {
         var user = userRepository.findById(userId).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
         userMapper.updateUser(user, request);
@@ -99,6 +104,8 @@ public class UserService {
         return userMapper.toUserResponse(userRepository.save(user));
     }
 
+    @Transactional
+    @IsAdmin
     public void deleteUser(String userId) {
         userRepository.deleteById(userId);
     }
@@ -108,8 +115,8 @@ public class UserService {
         return userMapper.toUserResponse(user);
     }
 
-    // @PreAuthorize("hasRole('ADMIN')")
-    @PreAuthorize("hasAuthority('CREATE_STORE_OWNER')")
+    @Transactional
+    @PreAuthorize("hasAuthority('VIEW_USER')")
     public List<UserResponse> getUsers() {
         log.info("In method get Users");
         return userRepository.findAll().stream().map(userMapper::toUserResponse).toList();
@@ -122,14 +129,12 @@ public class UserService {
                 userRepository.findById(id).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED)));
     }
 
+    @Transactional(readOnly = true)
     public UserResponse getMyInfo() {
-        var context = SecurityContextHolder.getContext();
-
-        String name = Objects.requireNonNull(context.getAuthentication(), "User has not logged in yet.")
-                .getName();
+        var username = currentUser.getCurrentUsername();
 
         User user = userRepository
-                .findByEmailOrUsername(name, name)
+                .findByEmailOrUsername(username, username)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         return userMapper.toUserResponse(user);

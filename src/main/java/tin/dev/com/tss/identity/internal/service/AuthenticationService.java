@@ -308,7 +308,7 @@ public class AuthenticationService {
     }
 
     private String buildScope(User user) {
-        Set<String> authorities = new TreeSet<>();
+        Set<String> authorities = new HashSet<>();
 
         if (!CollectionUtils.isEmpty(user.getRoles())) {
             user.getRoles().forEach(role -> {

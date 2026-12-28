@@ -26,6 +26,10 @@ public enum ErrorCode {
     ROLE_NOT_EXISTED("USER_005", "Role is not existed", HttpStatus.NOT_FOUND),
     USER_NOT_ACTIVE("USER_006", "User is not active", HttpStatus.CONFLICT),
 
+    //RBAC
+    RBAC_INVALID("RBAC_001", "Invalid role or permission", HttpStatus.BAD_REQUEST),
+    RBAC_RESERVED("RBAC_002", "Reserved or existing name", HttpStatus.CONFLICT),
+
     // Store
     STORE_NOT_EXISTED("STORE_001", "Store is not existed", HttpStatus.NOT_FOUND),
     // Product

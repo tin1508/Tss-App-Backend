@@ -17,6 +17,7 @@ public interface UserMapper {
     @Mapping(target = "isActive", source = "active")
     UserResponse toUserResponse(User user);
 
+    @Mapping(target = "password", ignore = true)
     @Mapping(target = "roles", ignore = true)
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateUser(@MappingTarget User user, UserUpdateRequest request);

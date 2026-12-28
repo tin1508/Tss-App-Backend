@@ -21,6 +21,7 @@ public class Role {
 
     String description;
 
+    @Builder.Default
     @Setter
     @ManyToMany(fetch = FetchType.LAZY)
     Set<Permission> permissions = new HashSet<>();
