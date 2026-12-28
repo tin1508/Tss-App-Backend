@@ -46,6 +46,7 @@ public class UserService {
     @Transactional
     public UserResponse registerNewStoreOwner(RegisterStoreOwnerRequest request) {
         if (userRepository.existsByEmail(request.email())) throw new AppException(ErrorCode.USER_EXISTED);
+        if(userRepository.existsByPhoneNumber(request.phoneNumber())) throw new AppException(ErrorCode.USER_EXISTED);
         var storeOwner = userMapper.toStoreOwner(request);
 
         storeOwner.setUsername(request.email());

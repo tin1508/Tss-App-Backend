@@ -4,14 +4,11 @@ import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Date;
-import java.util.StringJoiner;
-import java.util.UUID;
+import java.util.*;
 
 import jakarta.transaction.Transactional;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -111,7 +108,9 @@ public class AuthenticationService {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
 
-        user.activate();
+        if(!user.isActive()){
+            throw new AppException(ErrorCode.USER_NOT_ACTIVE);
+        }
         var accessToken = generateAccessToken(user);
         var refreshToken = generateRefreshToken(user);
 
@@ -122,6 +121,7 @@ public class AuthenticationService {
                 .build();
     }
 
+    @Transactional(rollbackOn = Exception.class)
     public AuthenticationResponse refreshToken(RefreshTokenRequest request) throws ParseException, JOSEException {
 
         // verify the refresh token
@@ -147,6 +147,7 @@ public class AuthenticationService {
         if (!user.isActive()) {
             throw new AppException(ErrorCode.USER_NOT_ACTIVE);
         }
+        consume(claims);
 
         // generate new tokens
         var accessToken = generateAccessToken(user);
@@ -159,6 +160,7 @@ public class AuthenticationService {
                 .build();
     }
 
+    @Transactional
     public void logout(LogoutRequest request) throws ParseException, JOSEException {
         try {
             var signToken = verifyToken(request.token(), true);
@@ -173,6 +175,13 @@ public class AuthenticationService {
         } catch (AppException ex) {
             log.info("Token already expired");
         }
+    }
+
+    private void consume(JWTClaimsSet claims){
+        int rows = invalidatedTokenRepository.consumeOnce(
+                claims.getJWTID(), claims.getExpirationTime().toInstant()
+        );
+        if(rows != 1) throw new AppException(ErrorCode.UNAUTHENTICATED);
     }
 
     private SignedJWT verifyToken(
@@ -299,15 +308,15 @@ public class AuthenticationService {
     }
 
     private String buildScope(User user) {
-        StringJoiner stringJoiner = new StringJoiner(" ");
+        Set<String> authorities = new TreeSet<>();
 
         if (!CollectionUtils.isEmpty(user.getRoles())) {
             user.getRoles().forEach(role -> {
-                stringJoiner.add("ROLE_" + role.getName());
+                authorities.add("ROLE_" + role.getName());
                 if (!CollectionUtils.isEmpty(role.getPermissions()))
-                    role.getPermissions().forEach(permission -> stringJoiner.add(permission.getName()));
+                    role.getPermissions().forEach(permission -> authorities.add(permission.getName()));
             });
         }
-        return stringJoiner.toString();
+        return String.join(" ", authorities);
     }
 }

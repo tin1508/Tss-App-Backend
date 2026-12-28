@@ -14,6 +14,7 @@ public interface UserMapper {
 
     User toStoreOwner(RegisterStoreOwnerRequest request);
 
+    @Mapping(target = "isActive", source = "active")
     UserResponse toUserResponse(User user);
 
     @Mapping(target = "roles", ignore = true)
