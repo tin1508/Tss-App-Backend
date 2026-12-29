@@ -73,7 +73,7 @@ public class User {
     private User(
             String email,
             boolean emailVerified,
-            String phone,
+            String phoneNumber,
             String username,
             String password,
             String fullName,
@@ -82,7 +82,7 @@ public class User {
             Set<Role> roles) {
         this.email = email;
         this.emailVerified = emailVerified;
-        this.phoneNumber = phone;
+        this.phoneNumber = phoneNumber;
         this.username = username;
         this.password = password;
         this.fullName = fullName;

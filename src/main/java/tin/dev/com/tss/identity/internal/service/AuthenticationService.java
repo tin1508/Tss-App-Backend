@@ -128,17 +128,7 @@ public class AuthenticationService {
         var signedJwt = verifyToken(request.token(), true);
         var claims = signedJwt.getJWTClaimsSet();
 
-        // extract token information
-        var jit = claims.getJWTID();
-        var expiryTime = claims.getExpirationTime();
         var username = claims.getSubject();
-
-        InvalidatedToken invalidatedToken = InvalidatedToken.builder()
-                .id(jit)
-                .expiryTime(expiryTime.toInstant())
-                .build();
-        invalidatedTokenRepository.save(invalidatedToken);
-
         var user = userRepository
                 .findByEmailOrUsername(username, username)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
