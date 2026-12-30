@@ -138,7 +138,7 @@ public class UserService {
                 Sort.by("createdAt").descending()
                         .and(Sort.by("id").ascending()));
         var pageData = userRepository.findAll(pageable);
-        Page<UserListResponse> users =pageData.map(userMapper::toUserResponse);
+        Page<UserListResponse> users =pageData.map(userMapper::toUserListResponse);
         return PagedResponse.from(users);
     }
 
