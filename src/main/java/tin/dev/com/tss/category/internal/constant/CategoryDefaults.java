@@ -2,8 +2,8 @@ package tin.dev.com.tss.category.internal.constant;
 
 import java.util.List;
 
-record CategoryDefaults(String icon, String name, List<String> children) {
-    static final List<CategoryDefaults> ALL = List.of(
+public record CategoryDefaults(String icon, String name, List<String> children) {
+    public static final List<CategoryDefaults> ALL = List.of(
             new CategoryDefaults("🥤", "Đồ uống", List.of(
                     "Nước đóng chai", "Nước ngọt", "Nước tăng lực",
                     "Cà phê", "Trà", "Nước ép trái cây")),

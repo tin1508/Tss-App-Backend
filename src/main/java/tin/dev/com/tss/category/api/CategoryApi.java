@@ -5,6 +5,6 @@ import tin.dev.com.tss.category.api.dto.CategorySummary;
 import java.util.List;
 
 public interface CategoryApi {
-    void requireOwned(String categoryId, String ownerId);
-    List<CategorySummary> getCategoriesByOwner(String ownerId);
+    void requireAccessible(String categoryId, String ownerId);
+    List<CategorySummary> getAccessibleCategories(String ownerId);
 }

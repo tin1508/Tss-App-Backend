@@ -17,7 +17,7 @@ public class Category {
     @GeneratedValue(strategy = GenerationType.UUID)
     String id;
 
-    @Column(nullable = false, updatable = false)
+    @Column(updatable = false)
     String ownerId;
 
     @Column(updatable = false)
@@ -57,5 +57,18 @@ public class Category {
 
     public void rename(String name){
         categoryName = name;
+    }
+
+    public boolean isSystemCategory() {
+        return ownerId == null;
+    }
+
+    public boolean isOwnedBy(String ownerId) {
+        return this.ownerId != null
+                && this.ownerId.equals(ownerId);
+    }
+
+    public boolean isAccessibleBy(String ownerId) {
+        return isSystemCategory() || isOwnedBy(ownerId);
     }
 }

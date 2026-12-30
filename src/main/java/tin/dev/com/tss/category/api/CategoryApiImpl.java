@@ -20,15 +20,23 @@ public class CategoryApiImpl implements CategoryApi{
     CategoryRepository categoryRepository;
 
     @Override
-    public void requireOwned(String categoryId, String ownerId){
+    public void requireAccessible(String categoryId, String ownerId){
+        checkScope(ownerId);
         if (categoryRepository.findByIdAndOwnerId(categoryId, ownerId).isEmpty())
             throw new AppException(ErrorCode.CATEGORY_NOT_EXISTED);
     }
 
     @Override
-    public List<CategorySummary> getCategoriesByOwner(String ownerId) {
-        return categoryRepository.findByOwnerIdOrderByCategoryNameAscIdAsc(ownerId).stream()
+    public List<CategorySummary> getAccessibleCategories(String ownerId) {
+        checkScope(ownerId);
+        return categoryRepository
+                .findByOwnerIdOrderByCategoryNameAscIdAsc(ownerId).stream()
                 .map(c -> new CategorySummary(c.getId(), c.getCategoryName(), c.getParentId()))
                 .toList();
     }
+
+    private void checkScope(String ownerId){
+        if(ownerId == null || ownerId.isBlank()) throw new AppException(ErrorCode.UNAUTHORIZED);
+    }
+
 }

@@ -26,24 +26,18 @@ import tin.dev.com.tss.common.response.ApiResponse;
 public class CategoryController {
     CategoryService categoryService;
 
-    @GetMapping("/tree")
-    public ApiResponse<List<CategoryTreeResponse>> categoryTree() {
-        return ApiResponse.<List<CategoryTreeResponse>>builder()
-                .result(categoryService.getTree()).build();
-    }
-
-//    @PostMapping("/defaults")
-//    public ApiResponse<List<CategoryResponse>> defaults(){
-//        return ApiResponse.<List<CategoryResponse>>builder()
-//                .result(categoryService.installDefaults()).build();
-//    }
-
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     ApiResponse<CategoryResponse> createCategory(@RequestBody @Valid CategoryCreationRequest request){
         return ApiResponse.<CategoryResponse>builder()
                 .result(categoryService.createCategory(request))
                 .build();
+    }
+
+    @GetMapping("/tree")
+    public ApiResponse<List<CategoryTreeResponse>> categoryTree() {
+        return ApiResponse.<List<CategoryTreeResponse>>builder()
+                .result(categoryService.getTree()).build();
     }
 
     @PutMapping("/{categoryId}")

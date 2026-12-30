@@ -14,6 +14,8 @@ public interface CategoryRepository extends JpaRepository<Category, String> {
     List<Category> findByOwnerIdOrderByCategoryNameAscIdAsc(String ownerId);
     Optional<Category> findByOwnerIdAndParentIdAndCategoryNameIgnoreCase(
             String ownerId, String parentId, String name);
+
+    List<Category> findByOwnerIdIsNull();
     boolean existsByOwnerIdAndParentId(String ownerId, String parentId);
 
 }

@@ -1,10 +1,8 @@
 package tin.dev.com.tss.category.internal.service;
 
 import java.sql.SQLException;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+
 import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -16,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.annotation.Transactional;
-import tin.dev.com.tss.category.internal.constant.CategoryDefaults;
 import tin.dev.com.tss.category.internal.dto.request.CategoryCreationRequest;
 import tin.dev.com.tss.category.internal.dto.request.CategoryUpdateRequest;
 import tin.dev.com.tss.category.internal.dto.response.CategoryResponse;
@@ -88,6 +85,8 @@ public class CategoryService {
         Category category = owned(categoryId, owner());
         checkName(category.getOwnerId(), category.getParentId(),
                 request.categoryName(), categoryId);
+        if(request.categoryName() != null && !request.categoryName().equals(category.getCategoryName()))
+            category.rename(request.categoryName());
         return categoryMapper.toCategoryResponse(category);
     }
 
@@ -109,23 +108,6 @@ public class CategoryService {
             }
             throw ex;
         }
-    }
-
-//    @Transactional
-//    @PreAuthorize("hasAuthority('CREATE_CATEGORY') and hasAuthority('VIEW_CATEGORY')")
-//    public List<CategoryResponse> installDefaults() {
-//        String ownerId = owner();
-//        Map<Key, String> ids = new HashMap<>();
-//        for(var c : rows(ownerId)){
-//            ids.put(new Key(c.parentId(), c.categoryName()), c.id());
-//        }
-//        for(var root : CategoryDe){
-//
-//        }
-//    }
-
-    private record Key(String parentId, String name){
-        Key { name = name.strip().toLowerCase(Locale.ROOT); }
     }
 
     private List<CategoryResponse> rows(String ownerId) {
