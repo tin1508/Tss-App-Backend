@@ -23,6 +23,7 @@ import tin.dev.com.tss.category.internal.mapper.CategoryMapper;
 import tin.dev.com.tss.category.internal.repository.CategoryRepository;
 import tin.dev.com.tss.common.exception.AppException;
 import tin.dev.com.tss.common.exception.ErrorCode;
+import tin.dev.com.tss.product.api.ProductApi;
 import tin.dev.com.tss.store.api.StoreApi;
 
 @Service
@@ -33,6 +34,7 @@ public class CategoryService {
     CategoryRepository categoryRepository;
     CategoryMapper categoryMapper;
     StoreApi storeApi;
+    ProductApi productApi;
 
     @Transactional
     @PreAuthorize("hasAuthority('CREATE_CATEGORY')")
@@ -93,21 +95,23 @@ public class CategoryService {
     @Transactional
     @PreAuthorize("hasAuthority('DELETE_CATEGORY')")
     public void deleteCategory(String categoryId) {
-        String ownerId = owner();
-        Category category = owned(categoryId, ownerId);
-        if (categoryRepository.existsByOwnerIdAndParentId(ownerId, categoryId))
-            throw new AppException(ErrorCode.CATEGORY_IN_USE);
 
-        try {
-            categoryRepository.delete(category);
-            categoryRepository.flush();
-        } catch (DataIntegrityViolationException ex) {
-            if (ex.getMostSpecificCause() instanceof SQLException sql
-                    && "23503".equals(sql.getSQLState())) {
-                throw new AppException(ErrorCode.CATEGORY_IN_USE);
-            }
-            throw ex;
+        String ownerId = owner();
+
+        Category category = owned(categoryId, ownerId);
+
+        // Check whether category contains subcategories
+        if (categoryRepository.existsByOwnerIdAndParentId(
+                ownerId, categoryId)) {
+            throw new AppException(ErrorCode.CATEGORY_IN_USE);
         }
+
+        // Check whether category contains products
+        if (productApi.existsByCategoryId(categoryId)) {
+            throw new AppException(ErrorCode.CATEGORY_IN_USE);
+        }
+
+        categoryRepository.delete(category);
     }
 
     private List<CategoryResponse> rows(String ownerId) {

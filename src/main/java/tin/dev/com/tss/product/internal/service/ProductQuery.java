@@ -14,14 +14,14 @@ public record ProductQuery(int page, int size, String keyword, String categoryId
         order = order.toLowerCase(Locale.ROOT);
         if (!order.equals("asc") && !order.equals("desc"))
             throw new IllegalArgumentException("order");
-        if (!java.util.Set.of("id","itemName","sellingPrice","stockQuantity").contains(sortBy))
+        if (!java.util.Set.of("id","productName","sellingPrice","stockQuantity").contains(sortBy))
             throw new IllegalArgumentException("sortBy");
     }
 
     public String ordering() {
         if (sortBy.equals("stockQuantity")) return "p.id asc";
         String column = switch (sortBy) {
-            case "itemName" -> "lower(p.itemName)";
+            case "productName" -> "lower(p.productName)";
             case "sellingPrice" -> "p.sellingPrice";
             default -> "p.id";
         };

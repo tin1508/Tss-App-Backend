@@ -43,7 +43,7 @@ public class CatalogReader {
         args.put("store", store);
         args.put("cats", labels.keySet());
         if (!q.keyword().isEmpty()) {
-            from += " and locate(" + folded(":word") + ", " + folded("p.itemName") + ") > 0";
+            from += " and locate(" + folded(":word") + ", " + folded("p.productName") + ") > 0";
             args.put("word", q.keyword());
         }
         var keys = em.createQuery("select p.id" + from + " order by " + q.ordering(), String.class);

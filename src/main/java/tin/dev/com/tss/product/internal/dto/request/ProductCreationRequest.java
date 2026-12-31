@@ -14,10 +14,15 @@ public record ProductCreationRequest (
     @Pattern(regexp="(?:[0-9]{8}|[0-9]{12,14})", message="Barcode are 8, 12, 13 or 14 digits")
     String barcode,
 
-    @NotNull @PositiveOrZero @Digits(integer=19, fraction=2)
+    @NotNull @PositiveOrZero @Digits(integer=17, fraction=2)
     BigDecimal costPrice,
 
-    @NotBlank(message = "Item name must be not blank")
+    @NotNull
+    @Positive
+    @Digits(integer = 17, fraction = 2)
+    BigDecimal sellingPrice,
+
+
     @NotNull @PositiveOrZero @Digits(integer=10, fraction=0) @Max(2147483647)
     BigDecimal stockQuantity,
     @NotBlank @Size(max=255) String unit,

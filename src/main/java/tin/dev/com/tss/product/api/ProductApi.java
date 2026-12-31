@@ -9,4 +9,6 @@ public interface ProductApi {
     ProductSummary getProductById(String productId);
 
     List<ProductSummary> getProductsByIds(Collection<String> productIds);
+
+    boolean existsByCategoryId(String categoryId);
 }

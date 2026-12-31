@@ -13,7 +13,14 @@ import lombok.experimental.FieldDefaults;
 @Setter
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@Table(name = "items")
+@Table(name = "products", uniqueConstraints = {
+        @UniqueConstraint(
+                columnNames = {"store_id", "sku"}
+        ),
+        @UniqueConstraint(
+                columnNames = {"store_id", "barcode"}
+        )
+})
 @Entity
 public class Product {
 
@@ -25,7 +32,7 @@ public class Product {
     @Column(unique = true)
     String sku;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     String productName;
 
     @Column(unique = true)
