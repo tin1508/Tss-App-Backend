@@ -41,7 +41,7 @@ public class ProductApiImpl implements ProductApi {
         return new ProductSummary(
                 p.getId(),
                 p.getSku(),
-                p.getItemName(),
+                p.getProductName(),
                 p.getCategoryId(),
                 p.getUnit(),
                 p.getDescription(),

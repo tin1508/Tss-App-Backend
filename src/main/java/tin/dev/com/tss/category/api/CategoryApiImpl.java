@@ -22,7 +22,7 @@ public class CategoryApiImpl implements CategoryApi{
     @Override
     public void requireAccessible(String categoryId, String ownerId){
         checkScope(ownerId);
-        if (categoryRepository.findByIdAndOwnerId(categoryId, ownerId).isEmpty())
+        if (categoryRepository.findVisibleById(categoryId, ownerId).isEmpty())
             throw new AppException(ErrorCode.CATEGORY_NOT_EXISTED);
     }
 
@@ -30,7 +30,7 @@ public class CategoryApiImpl implements CategoryApi{
     public List<CategorySummary> getAccessibleCategories(String ownerId) {
         checkScope(ownerId);
         return categoryRepository
-                .findByOwnerIdOrderByCategoryNameAscIdAsc(ownerId).stream()
+                .findVisible(ownerId).stream()
                 .map(c -> new CategorySummary(c.getId(), c.getCategoryName(), c.getParentId()))
                 .toList();
     }
@@ -38,5 +38,6 @@ public class CategoryApiImpl implements CategoryApi{
     private void checkScope(String ownerId){
         if(ownerId == null || ownerId.isBlank()) throw new AppException(ErrorCode.UNAUTHORIZED);
     }
+
 
 }

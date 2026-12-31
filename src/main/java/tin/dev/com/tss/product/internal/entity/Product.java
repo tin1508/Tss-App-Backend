@@ -2,6 +2,7 @@ package tin.dev.com.tss.product.internal.entity;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 
 import jakarta.persistence.*;
 
@@ -10,9 +11,7 @@ import lombok.experimental.FieldDefaults;
 
 @Getter
 @Setter
-@Builder
 @NoArgsConstructor
-@AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Table(name = "items")
 @Entity
@@ -20,12 +19,14 @@ public class Product {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @Setter(AccessLevel.NONE)
     String id;
 
     @Column(unique = true)
     String sku;
 
-    String itemName;
+    @Column(nullable = false, unique = true)
+    String productName;
 
     @Column(unique = true)
     String barcode;
@@ -40,6 +41,10 @@ public class Product {
     String description;
     String imageUrl;
 
+    @Convert(converter = PackagingConverter.class)
+    @Column(columnDefinition = "text")
+    List<String> packaging;
+
     @Column(nullable = false)
     String storeId;
 
@@ -51,4 +56,34 @@ public class Product {
 
     @Column(nullable = false)
     Instant updatedAt;
+
+    @Builder
+    private Product(String sku, String productName, String barcode,
+                    BigDecimal costPrice, BigDecimal sellingPrice,
+                    String unit, String description, String imageUrl,
+                    List<String> packaging, String storeId, String categoryId){
+        this.sku = sku;
+        this.productName = productName;
+        this.barcode = barcode;
+        this.costPrice = costPrice;
+        this.sellingPrice = sellingPrice;
+        this.unit = unit;
+        this.description = description;
+        this.imageUrl = imageUrl;
+        this.packaging = packaging;
+        this.storeId = storeId;
+        this.categoryId = categoryId;
+
+    }
+
+    @PrePersist
+    void onCreate(){
+        this.createdAt = Instant.now();
+        this.updatedAt = Instant.now();
+    }
+
+    @PreUpdate
+    void onUpdate(){
+        this.updatedAt = Instant.now();
+    }
 }

@@ -41,7 +41,7 @@ public class CategoryService {
         String parentId = request.parentId();
         if(parentId != null){
             if (parentId.isBlank()) throw new AppException(ErrorCode.CATEGORY_PARENT_INVALID);
-            Category parent = owned(parentId, ownerId);
+            Category parent = visible(parentId, ownerId);
             if (parent.getParentId() != null)
                 throw new AppException(ErrorCode.CATEGORY_PARENT_INVALID);
         }
@@ -65,7 +65,7 @@ public class CategoryService {
 
     @PreAuthorize("hasAuthority('VIEW_CATEGORY')")
     public CategoryResponse getCategory(String id) {
-        return categoryMapper.toCategoryResponse(owned(id, owner()));
+        return categoryMapper.toCategoryResponse(visible(id, owner()));
     }
 
     @PreAuthorize("hasAuthority('VIEW_CATEGORY')")
@@ -111,19 +111,28 @@ public class CategoryService {
     }
 
     private List<CategoryResponse> rows(String ownerId) {
-        return categoryRepository.findByOwnerIdOrderByCategoryNameAscIdAsc(ownerId)
+        return categoryRepository.findVisible(ownerId)
                 .stream().map(categoryMapper::toCategoryResponse).toList();
     }
 
     private String owner(){
-        return storeApi.getCurrentStore().ownerId();
+        String id = storeApi.getCurrentStore().ownerId();
+        if (id == null || id.isBlank()) throw new AppException(ErrorCode.UNAUTHORIZED);
+        return id;
     }
+    private Category visible(String id, String ownerId) {
+        return categoryRepository.findVisibleById(id, ownerId)
+                .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_EXISTED));
+    }
+
     private Category owned(String id, String ownerId){
         return categoryRepository.findByIdAndOwnerId(id, ownerId)
                 .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_EXISTED));
     }
 
     private void checkName(String ownerId, String parentId, String name, String currentId) {
+        if (categoryRepository.findByOwnerIdAndParentIdAndCategoryNameIgnoreCase(null, parentId, name).isPresent())
+            throw new AppException(ErrorCode.CATEGORY_NAME_EXISTED);
         categoryRepository.findByOwnerIdAndParentIdAndCategoryNameIgnoreCase(ownerId, parentId, name)
                 .filter(other -> !other.getId().equals(currentId))
                 .ifPresent(other -> { throw new AppException(ErrorCode.CATEGORY_NAME_EXISTED); });
