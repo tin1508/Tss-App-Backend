@@ -9,12 +9,19 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import lombok.extern.slf4j.Slf4j;
+import tin.dev.com.tss.category.internal.configuration.CategoryInitializer;
 
 @SpringBootTest
+@ActiveProfiles("test")
 @Slf4j
 class TssApplicationTests {
+    // The seed runner uses PostgreSQL LOCK TABLE syntax unavailable in H2.
+    @MockitoBean
+    CategoryInitializer categoryInitializer;
 
     @Test
     void hash() throws NoSuchAlgorithmException {

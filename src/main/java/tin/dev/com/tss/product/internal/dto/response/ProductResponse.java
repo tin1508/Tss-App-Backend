@@ -1,19 +1,22 @@
 package tin.dev.com.tss.product.internal.dto.response;
 
-import lombok.*;
-import lombok.experimental.FieldDefaults;
+import java.math.BigDecimal;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-@FieldDefaults(level = AccessLevel.PRIVATE)
-public class ProductResponse {
-    String id;
-    String sku;
-    String itemName;
-    String barcode;
-    String costPrice;
-    String sellingPrice;
-    String stockQuantity;
+public record ProductResponse(
+        String id,
+        String sku,
+        String productName,
+        String barcode,
+        BigDecimal costPrice,
+        BigDecimal sellingPrice,
+        Integer stockQuantity,
+        String unit,
+        String categoryId,
+        String categoryName,
+        String description,
+        String imageUrl,
+        java.util.List<String> packaging) {
+    public ProductResponse {
+        packaging = packaging == null ? java.util.List.of() : java.util.List.copyOf(packaging);
+    }
 }

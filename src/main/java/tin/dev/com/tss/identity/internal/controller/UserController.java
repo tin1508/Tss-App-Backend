@@ -1,10 +1,7 @@
 package tin.dev.com.tss.identity.internal.controller;
 
-import java.util.List;
-
 import jakarta.validation.Valid;
 
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import lombok.AccessLevel;
@@ -12,9 +9,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import tin.dev.com.tss.common.response.ApiResponse;
+import tin.dev.com.tss.common.response.PagedResponse;
 import tin.dev.com.tss.identity.internal.dto.request.RegisterStoreOwnerRequest;
 import tin.dev.com.tss.identity.internal.dto.request.UserCreationRequest;
 import tin.dev.com.tss.identity.internal.dto.request.UserUpdateRequest;
+import tin.dev.com.tss.identity.internal.dto.response.UserListResponse;
 import tin.dev.com.tss.identity.internal.dto.response.UserResponse;
 import tin.dev.com.tss.identity.internal.service.UserService;
 
@@ -54,14 +53,11 @@ public class UserController {
     }
 
     @GetMapping
-    ApiResponse<List<UserResponse>> getUsers() {
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        log.info("Username: {}", authentication.getName());
-        authentication.getAuthorities().forEach(grantedAuthority -> log.info(grantedAuthority.getAuthority()));
-
-        return ApiResponse.<List<UserResponse>>builder()
-                .result(userService.getUsers())
+    ApiResponse<PagedResponse<UserListResponse>> getUsers(
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page,
+            @RequestParam(value = "size", required = false, defaultValue = "10") int size) {
+        return ApiResponse.<PagedResponse<UserListResponse>>builder()
+                .result(userService.getUsers(page, size))
                 .build();
     }
 

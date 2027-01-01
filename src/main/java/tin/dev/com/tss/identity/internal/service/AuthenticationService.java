@@ -1,16 +1,15 @@
 package tin.dev.com.tss.identity.internal.service;
 
+import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Date;
-import java.util.StringJoiner;
-import java.util.UUID;
+import java.util.*;
 
 import jakarta.transaction.Transactional;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -28,6 +27,7 @@ import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import tin.dev.com.tss.common.exception.AppException;
 import tin.dev.com.tss.common.exception.ErrorCode;
+import tin.dev.com.tss.identity.api.OwnerAccess;
 import tin.dev.com.tss.identity.internal.dto.request.AuthenticationRequest;
 import tin.dev.com.tss.identity.internal.dto.request.IntrospectRequest;
 import tin.dev.com.tss.identity.internal.dto.request.LogoutRequest;
@@ -46,6 +46,12 @@ import tin.dev.com.tss.identity.internal.repository.UserRepository;
 public class AuthenticationService {
     UserRepository userRepository;
     InvalidatedTokenRepository invalidatedTokenRepository;
+    PasswordEncoder passwordEncoder;
+    ApplicationEventPublisher events;
+
+    static String ACCESS_TOKEN = "access";
+    static String REFRESH_TOKEN = "refresh";
+    static String TOKEN_ISSUER = "tindev.com";
 
     @NonFinal
     @Value("${jwt.signerKey}")
@@ -62,11 +68,13 @@ public class AuthenticationService {
     // verify token
     @Transactional
     public IntrospectResponse introspect(IntrospectRequest request) throws ParseException, JOSEException {
-        var token = request.token();
-        boolean isValid = true;
+        boolean isValid;
 
         try {
-            verifyToken(token, false);
+            var signedJWT = verifyToken(request.token(), false);
+            String username = signedJWT.getJWTClaimsSet().getSubject();
+            isValid =
+                    userRepository.findByUsername(username).map(User::isActive).orElse(false);
         } catch (AppException ex) {
             isValid = false;
         }
@@ -76,15 +84,29 @@ public class AuthenticationService {
 
     @Transactional
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
+        if (request.username() == null
+                || request.username().isBlank()
+                || request.password() == null
+                || request.password().isBlank()) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+
+        String identifier = request.username().trim();
+
         var user = userRepository
-                .findByEmailOrUsername(request.username(), request.username())
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
-        PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
+                .findByEmailOrUsername(identifier, identifier)
+                .orElseThrow(() -> new AppException(ErrorCode.UNAUTHENTICATED));
+
         boolean authenticated = passwordEncoder.matches(request.password(), user.getPassword());
-        if (!authenticated) throw new AppException(ErrorCode.UNAUTHENTICATED);
 
-        user.activate();
+        if (!authenticated) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
 
+        if (!user.isActive()) {
+            throw new AppException(ErrorCode.USER_NOT_ACTIVE);
+        }
+        events.publishEvent(new OwnerAccess(user.getId()));
         var accessToken = generateAccessToken(user);
         var refreshToken = generateRefreshToken(user);
 
@@ -95,23 +117,14 @@ public class AuthenticationService {
                 .build();
     }
 
+    @Transactional(rollbackOn = Exception.class)
     public AuthenticationResponse refreshToken(RefreshTokenRequest request) throws ParseException, JOSEException {
 
         // verify the refresh token
         var signedJwt = verifyToken(request.token(), true);
         var claims = signedJwt.getJWTClaimsSet();
 
-        // extract token information
-        var jit = claims.getJWTID();
-        var expiryTime = claims.getExpirationTime();
         var username = claims.getSubject();
-
-        InvalidatedToken invalidatedToken = InvalidatedToken.builder()
-                .id(jit)
-                .expiryTime(expiryTime.toInstant())
-                .build();
-        invalidatedTokenRepository.save(invalidatedToken);
-
         var user = userRepository
                 .findByEmailOrUsername(username, username)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
@@ -120,6 +133,7 @@ public class AuthenticationService {
         if (!user.isActive()) {
             throw new AppException(ErrorCode.USER_NOT_ACTIVE);
         }
+        consume(claims);
 
         // generate new tokens
         var accessToken = generateAccessToken(user);
@@ -132,6 +146,7 @@ public class AuthenticationService {
                 .build();
     }
 
+    @Transactional
     public void logout(LogoutRequest request) throws ParseException, JOSEException {
         try {
             var signToken = verifyToken(request.token(), true);
@@ -148,36 +163,87 @@ public class AuthenticationService {
         }
     }
 
+    private void consume(JWTClaimsSet claims) {
+        int rows = invalidatedTokenRepository.consumeOnce(
+                claims.getJWTID(), claims.getExpirationTime().toInstant());
+        if (rows != 1) throw new AppException(ErrorCode.UNAUTHENTICATED);
+    }
+
     private SignedJWT verifyToken(String token, boolean isRefresh) throws JOSEException, ParseException {
-        JWSVerifier verifier = new MACVerifier(SIGNER_KEY.getBytes());
 
-        SignedJWT signedJWT = SignedJWT.parse(token);
-
-        Date expiryTime = (isRefresh)
-                ? new Date(signedJWT
-                        .getJWTClaimsSet()
-                        .getExpirationTime()
-                        .toInstant()
-                        .plus(REFRESH_TOKEN_DURATION, ChronoUnit.SECONDS)
-                        .toEpochMilli())
-                : signedJWT.getJWTClaimsSet().getExpirationTime();
-
-        var verified = signedJWT.verify(verifier);
-        if (!(verified && expiryTime.toInstant().isAfter(Instant.now()))) {
+        if (token == null || token.isBlank()) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
-        if (invalidatedTokenRepository.existsById(signedJWT.getJWTClaimsSet().getJWTID())) {
+
+        SignedJWT signedJWT;
+
+        try {
+            signedJWT = SignedJWT.parse(token);
+        } catch (ParseException ex) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
+
+        // 1. Validate signing algorithm
+        if (!JWSAlgorithm.HS512.equals(signedJWT.getHeader().getAlgorithm())) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+
+        // 2. Validate signature
+        JWSVerifier verifier = new MACVerifier(SIGNER_KEY.getBytes(StandardCharsets.UTF_8));
+
+        if (!signedJWT.verify(verifier)) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+
+        JWTClaimsSet claims;
+
+        try {
+            claims = signedJWT.getJWTClaimsSet();
+        } catch (ParseException ex) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+
+        // 3. Validate issuer
+        if (!TOKEN_ISSUER.equals(claims.getIssuer())) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+
+        // 4. Validate token type
+        String expectedType = isRefresh ? REFRESH_TOKEN : ACCESS_TOKEN;
+
+        if (!expectedType.equals(claims.getClaim("type"))) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+
+        // 5. Validate expiration
+        Date expiryTime = claims.getExpirationTime();
+
+        if (expiryTime == null || !expiryTime.toInstant().isAfter(Instant.now())) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+
+        // 6. Validate required claims
+        String jwtId = claims.getJWTID();
+        String subject = claims.getSubject();
+
+        if (jwtId == null || jwtId.isBlank() || subject == null || subject.isBlank()) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+
+        // 7. Check invalidated tokens
+        if (invalidatedTokenRepository.existsById(jwtId)) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+
         return signedJWT;
     }
 
     private String generateAccessToken(User user) {
-        return generateToken(user, "access", ACCESS_TOKEN_DURATION);
+        return generateToken(user, ACCESS_TOKEN, ACCESS_TOKEN_DURATION);
     }
 
     private String generateRefreshToken(User user) {
-        return generateToken(user, "refresh", REFRESH_TOKEN_DURATION);
+        return generateToken(user, REFRESH_TOKEN, REFRESH_TOKEN_DURATION);
     }
 
     private String generateToken(User user, String tokenType, long expirationTime) {
@@ -188,7 +254,7 @@ public class AuthenticationService {
         // claims are data in body
         JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
                 .subject(user.getUsername()) // identify who is logging in
-                .issuer("tindev.com") // domain name
+                .issuer(TOKEN_ISSUER) // domain name
                 .issueTime(new Date()) // issued time
                 .expirationTime(new Date(
                         Instant.now().plus(expirationTime, ChronoUnit.SECONDS).toEpochMilli()))
@@ -201,7 +267,7 @@ public class AuthenticationService {
 
         // sign token
         try {
-            jwsObject.sign(new MACSigner(SIGNER_KEY.getBytes()));
+            jwsObject.sign(new MACSigner(SIGNER_KEY.getBytes(StandardCharsets.UTF_8)));
             return jwsObject.serialize();
         } catch (JOSEException e) {
             log.error("Cannot create token", e);
@@ -210,15 +276,15 @@ public class AuthenticationService {
     }
 
     private String buildScope(User user) {
-        StringJoiner stringJoiner = new StringJoiner(" ");
+        Set<String> authorities = new HashSet<>();
 
         if (!CollectionUtils.isEmpty(user.getRoles())) {
             user.getRoles().forEach(role -> {
-                stringJoiner.add("ROLE_" + role.getName());
+                authorities.add("ROLE_" + role.getName());
                 if (!CollectionUtils.isEmpty(role.getPermissions()))
-                    role.getPermissions().forEach(permission -> stringJoiner.add(permission.getName()));
+                    role.getPermissions().forEach(permission -> authorities.add(permission.getName()));
             });
         }
-        return stringJoiner.toString();
+        return String.join(" ", authorities);
     }
 }

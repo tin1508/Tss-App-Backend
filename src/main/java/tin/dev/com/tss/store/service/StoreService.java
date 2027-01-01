@@ -10,7 +10,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import tin.dev.com.tss.common.exception.AppException;
 import tin.dev.com.tss.common.exception.ErrorCode;
-import tin.dev.com.tss.identity.internal.dto.request.RegisterStoreOwnerRequest;
+import tin.dev.com.tss.store.api.dto.CreateStoreRequest;
 import tin.dev.com.tss.store.dto.request.StoreUpdateRequest;
 import tin.dev.com.tss.store.dto.response.StoreResponse;
 import tin.dev.com.tss.store.entity.Store;
@@ -24,9 +24,11 @@ import tin.dev.com.tss.store.repository.StoreRepository;
 public class StoreService {
     StoreRepository storeRepository;
     StoreMapper storeMapper;
+    tin.dev.com.tss.identity.api.IdentityApi identityApi;
 
-    public StoreResponse createStore(RegisterStoreOwnerRequest request) {
+    public StoreResponse createStore(CreateStoreRequest request) {
         Store store = storeMapper.toStore(request);
+        store.setOwnerId(identityApi.getCurrentUserId());
         return storeMapper.toStoreResponse(storeRepository.save(store));
     }
 
