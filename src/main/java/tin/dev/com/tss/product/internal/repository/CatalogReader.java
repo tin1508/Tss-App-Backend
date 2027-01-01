@@ -1,20 +1,23 @@
 package tin.dev.com.tss.product.internal.repository;
 
-import jakarta.persistence.EntityManager;
 import java.util.*;
 import java.util.stream.Collectors;
-import tin.dev.com.tss.category.api.CategoryApi;
-import tin.dev.com.tss.category.api.dto.CategorySummary;
-import tin.dev.com.tss.store.api.StockApi;
-import tin.dev.com.tss.product.internal.entity.Product;
+
+import jakarta.persistence.EntityManager;
+
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
+
+import lombok.RequiredArgsConstructor;
+import tin.dev.com.tss.category.api.CategoryApi;
+import tin.dev.com.tss.category.api.dto.CategorySummary;
 import tin.dev.com.tss.common.response.PagedResponse;
 import tin.dev.com.tss.product.internal.dto.response.ProductListResponse;
 import tin.dev.com.tss.product.internal.dto.response.ProductResponse;
+import tin.dev.com.tss.product.internal.entity.Product;
 import tin.dev.com.tss.product.internal.service.ProductQuery;
+import tin.dev.com.tss.store.api.StockApi;
 
 @Repository
 @RequiredArgsConstructor
@@ -25,7 +28,8 @@ public class CatalogReader {
 
     // PostgreSQL translate handles precomposed Vietnamese letters without an extension.
     private static String folded(String expr) {
-        return "lower(translate(" + expr + ", 'àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ', 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyydaaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd'))";
+        return "lower(translate(" + expr
+                + ", 'àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ', 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyydaaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd'))";
     }
 
     private Map<String, String> names(String owner, String filter) {
@@ -74,34 +78,63 @@ public class CatalogReader {
             quantities = stock.getQuantities(store, ids);
         }
         if (ids.isEmpty()) return PagedResponse.from(new PageImpl<ProductListResponse>(List.of(), page, total));
-        var rows = em.createQuery("""
-                select p.id, p.sku, p.productName, p.sellingPrice, p.unit, p.categoryId, p.imageUrl
-                from Product p where p.storeId = :store and p.id in :ids and p.categoryId in :cats
-                """, jakarta.persistence.Tuple.class)
-                .setParameter("store", store).setParameter("ids", ids).setParameter("cats", labels.keySet())
+        var rows = em.createQuery(
+                        """
+				select p.id, p.sku, p.productName, p.sellingPrice, p.unit, p.categoryId, p.imageUrl
+				from Product p where p.storeId = :store and p.id in :ids and p.categoryId in :cats
+				""",
+                        jakarta.persistence.Tuple.class)
+                .setParameter("store", store)
+                .setParameter("ids", ids)
+                .setParameter("cats", labels.keySet())
                 .getResultList();
         Map<String, ProductListResponse> data = new HashMap<>();
         for (var row : rows) {
             var id = row.get(0, String.class);
             var cat = row.get(5, String.class);
-            data.put(id, new ProductListResponse(id, row.get(1, String.class), row.get(2, String.class),
-                    row.get(3, java.math.BigDecimal.class), quantities.getOrDefault(id, 0),
-                    row.get(4, String.class), cat, labels.get(cat), row.get(6, String.class)));
+            data.put(
+                    id,
+                    new ProductListResponse(
+                            id,
+                            row.get(1, String.class),
+                            row.get(2, String.class),
+                            row.get(3, java.math.BigDecimal.class),
+                            quantities.getOrDefault(id, 0),
+                            row.get(4, String.class),
+                            cat,
+                            labels.get(cat),
+                            row.get(6, String.class)));
         }
         var ordered = ids.stream().map(data::get).filter(Objects::nonNull).toList();
         return PagedResponse.from(new PageImpl<>(ordered, page, total));
     }
 
     public Optional<ProductResponse> detail(String store, String owner, String id) {
-        var item = em.createQuery("from Product p where p.storeId = :store and p.id = :id", Product.class)
-                .setParameter("store", store).setParameter("id", id).getResultList().stream().findFirst();
+        var item = em
+                .createQuery("from Product p where p.storeId = :store and p.id = :id", Product.class)
+                .setParameter("store", store)
+                .setParameter("id", id)
+                .getResultList()
+                .stream()
+                .findFirst();
         if (item.isEmpty()) return Optional.empty();
         var p = item.get();
         var label = names(owner, "").get(p.getCategoryId());
         if (label == null) return Optional.empty();
         int qty = stock.getQuantities(store, List.of(id)).getOrDefault(id, 0);
-        return Optional.of(new ProductResponse(id, p.getSku(), p.getProductName(), p.getBarcode(),
-                p.getCostPrice(), p.getSellingPrice(), qty, p.getUnit(), p.getCategoryId(),
-                label, p.getDescription(), p.getImageUrl(), p.getPackaging()));
+        return Optional.of(new ProductResponse(
+                id,
+                p.getSku(),
+                p.getProductName(),
+                p.getBarcode(),
+                p.getCostPrice(),
+                p.getSellingPrice(),
+                qty,
+                p.getUnit(),
+                p.getCategoryId(),
+                label,
+                p.getDescription(),
+                p.getImageUrl(),
+                p.getPackaging()));
     }
 }

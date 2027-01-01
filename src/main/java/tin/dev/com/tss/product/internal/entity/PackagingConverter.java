@@ -1,8 +1,9 @@
 package tin.dev.com.tss.product.internal.entity;
 
+import java.util.List;
+
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
-import java.util.List;
 
 @Converter
 public class PackagingConverter implements AttributeConverter<List<String>, String> {
@@ -11,6 +12,8 @@ public class PackagingConverter implements AttributeConverter<List<String>, Stri
     }
 
     public List<String> convertToEntityAttribute(String value) {
-        return value == null ? List.of() : value.lines().map(String::strip).filter(s -> !s.isEmpty()).toList();
+        return value == null
+                ? List.of()
+                : value.lines().map(String::strip).filter(s -> !s.isEmpty()).toList();
     }
 }

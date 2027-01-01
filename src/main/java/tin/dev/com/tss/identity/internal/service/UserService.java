@@ -1,9 +1,9 @@
 package tin.dev.com.tss.identity.internal.service;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -21,6 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 import tin.dev.com.tss.common.exception.AppException;
 import tin.dev.com.tss.common.exception.ErrorCode;
 import tin.dev.com.tss.common.response.PagedResponse;
+import tin.dev.com.tss.identity.api.OwnerAccess;
 import tin.dev.com.tss.identity.api.annotation.IsAdmin;
 import tin.dev.com.tss.identity.internal.configuration.CurrentUser;
 import tin.dev.com.tss.identity.internal.constant.PredefinedRole;
@@ -34,8 +35,8 @@ import tin.dev.com.tss.identity.internal.entity.User;
 import tin.dev.com.tss.identity.internal.mapper.UserMapper;
 import tin.dev.com.tss.identity.internal.repository.RoleRepository;
 import tin.dev.com.tss.identity.internal.repository.UserRepository;
-import tin.dev.com.tss.store.mapper.StoreMapper;
-import tin.dev.com.tss.store.repository.StoreRepository;
+import tin.dev.com.tss.store.api.StoreApi;
+import tin.dev.com.tss.store.api.dto.CreateStoreRequest;
 
 @Service
 @RequiredArgsConstructor
@@ -44,17 +45,17 @@ import tin.dev.com.tss.store.repository.StoreRepository;
 public class UserService {
     UserRepository userRepository;
     UserMapper userMapper;
-    StoreMapper storeMapper;
-    StoreRepository storeRepository;
+    StoreApi storeApi;
     RoleRepository roleRepository;
     PasswordEncoder passwordEncoder;
     CurrentUser currentUser;
+    ApplicationEventPublisher events;
 
     // create a new store owner
     @Transactional
     public UserResponse registerNewStoreOwner(RegisterStoreOwnerRequest request) {
         if (userRepository.existsByEmail(request.email())) throw new AppException(ErrorCode.USER_EXISTED);
-        if(userRepository.existsByPhoneNumber(request.phoneNumber())) throw new AppException(ErrorCode.USER_EXISTED);
+        if (userRepository.existsByPhoneNumber(request.phoneNumber())) throw new AppException(ErrorCode.USER_EXISTED);
         var storeOwner = userMapper.toStoreOwner(request);
 
         storeOwner.setUsername(request.email());
@@ -70,14 +71,17 @@ public class UserService {
 
         userRepository.save(storeOwner);
 
-        var store = storeMapper.toStore(request);
-
-        store.setOwnerId(storeOwner.getId());
-
-        storeRepository.save(store);
+        storeApi.createForOwner(
+                storeOwner.getId(),
+                new CreateStoreRequest(
+                        request.storeName(),
+                        request.storeEmail(),
+                        request.location(),
+                        request.businessHours(),
+                        request.storePicture()));
+        events.publishEvent(new OwnerAccess(storeOwner.getId()));
         return userMapper.toUserResponse(storeOwner);
     }
-
 
     @Transactional
     @IsAdmin
@@ -105,7 +109,7 @@ public class UserService {
         if (request.password() != null && !request.password().isBlank()) {
             user.setPassword(passwordEncoder.encode(request.password()));
         }
-        if(request.roles() != null) {
+        if (request.roles() != null) {
             Set<String> roleNames = new HashSet<>(request.roles());
             var roles = roleRepository.findAllById(roleNames);
             if (roles.size() != roleNames.size()) {
@@ -133,12 +137,10 @@ public class UserService {
     @Transactional
     @PreAuthorize("hasAuthority('VIEW_USER')")
     public PagedResponse<UserListResponse> getUsers(int page, int size) {
-        Pageable pageable = PageRequest.of(page,
-                size,
-                Sort.by("createdAt").descending()
-                        .and(Sort.by("id").ascending()));
+        Pageable pageable = PageRequest.of(
+                page, size, Sort.by("createdAt").descending().and(Sort.by("id").ascending()));
         var pageData = userRepository.findAll(pageable);
-        Page<UserListResponse> users =pageData.map(userMapper::toUserListResponse);
+        Page<UserListResponse> users = pageData.map(userMapper::toUserListResponse);
         return PagedResponse.from(users);
     }
 

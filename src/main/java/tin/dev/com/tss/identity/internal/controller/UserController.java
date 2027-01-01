@@ -1,6 +1,5 @@
 package tin.dev.com.tss.identity.internal.controller;
 
-
 import jakarta.validation.Valid;
 
 import org.springframework.web.bind.annotation.*;
@@ -56,8 +55,7 @@ public class UserController {
     @GetMapping
     ApiResponse<PagedResponse<UserListResponse>> getUsers(
             @RequestParam(value = "page", required = false, defaultValue = "1") int page,
-            @RequestParam(value = "size", required = false, defaultValue = "10") int size
-    ) {
+            @RequestParam(value = "size", required = false, defaultValue = "10") int size) {
         return ApiResponse.<PagedResponse<UserListResponse>>builder()
                 .result(userService.getUsers(page, size))
                 .build();

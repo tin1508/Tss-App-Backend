@@ -36,8 +36,7 @@ public class Category {
     Instant updatedAt;
 
     @Builder
-    private Category(String ownerId, String parentId, String categoryName,
-                     String icon){
+    private Category(String ownerId, String parentId, String categoryName, String icon) {
         this.ownerId = ownerId;
         this.parentId = parentId;
         this.categoryName = categoryName;
@@ -45,17 +44,17 @@ public class Category {
     }
 
     @PrePersist
-    void onCreate(){
+    void onCreate() {
         this.createdAt = Instant.now();
         this.updatedAt = Instant.now();
     }
 
     @PreUpdate
-    void onUpdate(){
+    void onUpdate() {
         this.updatedAt = Instant.now();
     }
 
-    public void rename(String name){
+    public void rename(String name) {
         categoryName = name;
     }
 
@@ -64,8 +63,7 @@ public class Category {
     }
 
     public boolean isOwnedBy(String ownerId) {
-        return this.ownerId != null
-                && this.ownerId.equals(ownerId);
+        return this.ownerId != null && this.ownerId.equals(ownerId);
     }
 
     public boolean isAccessibleBy(String ownerId) {

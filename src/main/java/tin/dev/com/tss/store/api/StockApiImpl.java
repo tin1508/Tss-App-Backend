@@ -1,19 +1,21 @@
 package tin.dev.com.tss.store.api;
 
 import java.math.BigDecimal;
-import java.util.*;
 import java.time.Instant;
-import lombok.RequiredArgsConstructor;
+import java.util.*;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
 import tin.dev.com.tss.store.entity.StoreInventory;
-import tin.dev.com.tss.store.repository.StoreRepository;
 import tin.dev.com.tss.store.repository.StoreInventoryRepository;
+import tin.dev.com.tss.store.repository.StoreRepository;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(propagation = Propagation.MANDATORY) //require written method joining in existing transaction
+@Transactional(propagation = Propagation.MANDATORY) // require written method joining in existing transaction
 public class StockApiImpl implements StockApi {
     private final StoreRepository stores;
     private final StoreInventoryRepository inventory;
@@ -27,11 +29,11 @@ public class StockApiImpl implements StockApi {
 
     @Override
     public void update(String storeId, String productId, BigDecimal price, Integer quantity) {
-        var row = inventory.findByStore_IdAndProductId(storeId, productId)
+        var row = inventory
+                .findByStore_IdAndProductId(storeId, productId)
                 .orElseThrow(() -> new IllegalArgumentException("stockQuantity"));
         save(row, price, quantity == null ? row.getStockQuantity() : quantity);
     }
-
 
     @Override
     public void remove(String storeId, String productId) {

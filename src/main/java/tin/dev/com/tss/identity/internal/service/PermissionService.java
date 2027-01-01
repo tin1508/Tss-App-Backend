@@ -4,12 +4,12 @@ import java.util.List;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.transaction.annotation.Transactional;
 import tin.dev.com.tss.common.exception.AppException;
 import tin.dev.com.tss.common.exception.ErrorCode;
 import tin.dev.com.tss.identity.internal.constant.PredefinedPermission;
@@ -31,13 +31,13 @@ public class PermissionService {
 
     @Transactional
     public PermissionResponse createPermission(PermissionRequest request) {
-        if(request.name() == null || request.name().matches("[A-Z][A-Z0-9_]{1,63}")){
+        if (request.name() == null || !request.name().matches("[A-Z][A-Z0-9_]{1,63}")) {
             throw new AppException(ErrorCode.RBAC_INVALID);
         }
 
-        if(request.name().startsWith("ROLE_") || PredefinedPermission.ALL.contains(request.name())
-                || permissionRepository.existsById(request.name()))
-            throw new AppException(ErrorCode.RBAC_RESERVED);
+        if (request.name().startsWith("ROLE_")
+                || PredefinedPermission.ALL.contains(request.name())
+                || permissionRepository.existsById(request.name())) throw new AppException(ErrorCode.RBAC_RESERVED);
         Permission permission = permissionMapper.toPermission(request);
 
         return permissionMapper.toPermissionResponse(permissionRepository.save(permission));
@@ -52,8 +52,7 @@ public class PermissionService {
 
     @Transactional
     public void deletePermission(String permission) {
-        if(PredefinedPermission.ALL.contains(permission))
-            throw new AppException(ErrorCode.RBAC_RESERVED);
+        if (PredefinedPermission.ALL.contains(permission)) throw new AppException(ErrorCode.RBAC_RESERVED);
         permissionRepository.deleteById(permission);
     }
 }

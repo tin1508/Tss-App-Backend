@@ -3,12 +3,14 @@ package tin.dev.com.tss.category.internal.configuration;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
 import tin.dev.com.tss.category.internal.constant.CategoryDefaults;
 import tin.dev.com.tss.category.internal.entity.Category;
 import tin.dev.com.tss.category.internal.repository.CategoryRepository;
@@ -21,7 +23,9 @@ public class CategoryInitializer implements CommandLineRunner {
     private final JdbcTemplate jdbc;
 
     private record Key(String parentId, String name) {
-        Key { name = name.strip().toLowerCase(Locale.ROOT); }
+        Key {
+            name = name.strip().toLowerCase(Locale.ROOT);
+        }
     }
 
     @Override
@@ -42,8 +46,13 @@ public class CategoryInitializer implements CommandLineRunner {
     }
 
     private Category ensure(Map<Key, Category> system, String parent, String name, String icon) {
-        return system.computeIfAbsent(new Key(parent, name), ignored ->
-                categories.save(Category.builder().ownerId(null).parentId(parent)
-                        .categoryName(name).icon(icon).build()));
+        return system.computeIfAbsent(
+                new Key(parent, name),
+                ignored -> categories.save(Category.builder()
+                        .ownerId(null)
+                        .parentId(parent)
+                        .categoryName(name)
+                        .icon(icon)
+                        .build()));
     }
 }

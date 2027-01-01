@@ -2,8 +2,8 @@ package tin.dev.com.tss.category.internal.controller;
 
 import java.util.List;
 
-
 import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,7 +28,7 @@ public class CategoryController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    ApiResponse<CategoryResponse> createCategory(@RequestBody @Valid CategoryCreationRequest request){
+    ApiResponse<CategoryResponse> createCategory(@RequestBody @Valid CategoryCreationRequest request) {
         return ApiResponse.<CategoryResponse>builder()
                 .result(categoryService.createCategory(request))
                 .build();
@@ -37,7 +37,8 @@ public class CategoryController {
     @GetMapping("/tree")
     public ApiResponse<List<CategoryTreeResponse>> categoryTree() {
         return ApiResponse.<List<CategoryTreeResponse>>builder()
-                .result(categoryService.getTree()).build();
+                .result(categoryService.getTree())
+                .build();
     }
 
     @PutMapping("/{categoryId}")

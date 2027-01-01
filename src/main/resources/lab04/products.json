@@ -1,0 +1,752 @@
+[
+  {
+    "categoryName": "Đồ uống",
+    "productName": "Trà đào",
+    "sku": "LAB-001",
+    "barcode": "10000001",
+    "sellingPrice": 5500,
+    "costPrice": 3000,
+    "stockQuantity": 1,
+    "unit": "Chai",
+    "description": "Trà đào · Đồ uống",
+    "packaging": [
+      "1 thùng gồm 12 chai",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ uống",
+    "productName": "Trà xanh",
+    "sku": "LAB-002",
+    "barcode": "10000002",
+    "sellingPrice": 6000,
+    "costPrice": 3000,
+    "stockQuantity": 2,
+    "unit": "Chai",
+    "description": "Trà xanh · Đồ uống",
+    "packaging": [
+      "1 thùng gồm 12 chai",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ uống",
+    "productName": "Trà chanh",
+    "sku": "LAB-003",
+    "barcode": "10000003",
+    "sellingPrice": 6500,
+    "costPrice": 3000,
+    "stockQuantity": 3,
+    "unit": "Chai",
+    "description": "Trà chanh · Đồ uống",
+    "packaging": [
+      "1 thùng gồm 12 chai",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ uống",
+    "productName": "Nước suối",
+    "sku": "LAB-004",
+    "barcode": "10000004",
+    "sellingPrice": 7000,
+    "costPrice": 3000,
+    "stockQuantity": 4,
+    "unit": "Chai",
+    "description": "Nước suối · Đồ uống",
+    "packaging": [
+      "1 thùng gồm 12 chai",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ uống",
+    "productName": "Nước cam",
+    "sku": "LAB-005",
+    "barcode": "10000005",
+    "sellingPrice": 7500,
+    "costPrice": 3000,
+    "stockQuantity": 5,
+    "unit": "Chai",
+    "description": "Nước cam · Đồ uống",
+    "packaging": [
+      "1 thùng gồm 12 chai",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ uống",
+    "productName": "Nước dừa",
+    "sku": "LAB-006",
+    "barcode": "10000006",
+    "sellingPrice": 8000,
+    "costPrice": 3000,
+    "stockQuantity": 6,
+    "unit": "Chai",
+    "description": "Nước dừa · Đồ uống",
+    "packaging": [
+      "1 thùng gồm 12 chai",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ uống",
+    "productName": "Cà phê đen",
+    "sku": "LAB-007",
+    "barcode": "10000007",
+    "sellingPrice": 8500,
+    "costPrice": 3000,
+    "stockQuantity": 7,
+    "unit": "Chai",
+    "description": "Cà phê đen · Đồ uống",
+    "packaging": [
+      "1 thùng gồm 12 chai",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ uống",
+    "productName": "Cà phê sữa",
+    "sku": "LAB-008",
+    "barcode": "10000008",
+    "sellingPrice": 9000,
+    "costPrice": 3000,
+    "stockQuantity": 8,
+    "unit": "Chai",
+    "description": "Cà phê sữa · Đồ uống",
+    "packaging": [
+      "1 thùng gồm 12 chai",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ uống",
+    "productName": "Sữa tươi",
+    "sku": "LAB-009",
+    "barcode": "10000009",
+    "sellingPrice": 9500,
+    "costPrice": 3000,
+    "stockQuantity": 9,
+    "unit": "Chai",
+    "description": "Sữa tươi · Đồ uống",
+    "packaging": [
+      "1 thùng gồm 12 chai",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ uống",
+    "productName": "Sữa hạt",
+    "sku": "LAB-010",
+    "barcode": "10000010",
+    "sellingPrice": 10000,
+    "costPrice": 3000,
+    "stockQuantity": 10,
+    "unit": "Chai",
+    "description": "Sữa hạt · Đồ uống",
+    "packaging": [
+      "1 thùng gồm 12 chai",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ uống",
+    "productName": "Sữa đậu nành",
+    "sku": "LAB-011",
+    "barcode": "10000011",
+    "sellingPrice": 10500,
+    "costPrice": 3000,
+    "stockQuantity": 11,
+    "unit": "Chai",
+    "description": "Sữa đậu nành · Đồ uống",
+    "packaging": [
+      "1 thùng gồm 12 chai",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ uống",
+    "productName": "Sữa cacao",
+    "sku": "LAB-012",
+    "barcode": "10000012",
+    "sellingPrice": 11000,
+    "costPrice": 3000,
+    "stockQuantity": 0,
+    "unit": "Chai",
+    "description": "Sữa cacao · Đồ uống",
+    "packaging": [
+      "1 thùng gồm 12 chai",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ uống",
+    "productName": "Sữa chua uống",
+    "sku": "LAB-013",
+    "barcode": "10000013",
+    "sellingPrice": 11500,
+    "costPrice": 3000,
+    "stockQuantity": 1,
+    "unit": "Chai",
+    "description": "Sữa chua uống · Đồ uống",
+    "packaging": [
+      "1 thùng gồm 12 chai",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ uống",
+    "productName": "Sữa gạo",
+    "sku": "LAB-014",
+    "barcode": "10000014",
+    "sellingPrice": 12000,
+    "costPrice": 3000,
+    "stockQuantity": 2,
+    "unit": "Chai",
+    "description": "Sữa gạo · Đồ uống",
+    "packaging": [
+      "1 thùng gồm 12 chai",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Thực phẩm khô",
+    "productName": "Mì trứng",
+    "sku": "LAB-015",
+    "barcode": "10000015",
+    "sellingPrice": 12500,
+    "costPrice": 3000,
+    "stockQuantity": 3,
+    "unit": "Gói",
+    "description": "Mì trứng · Thực phẩm khô",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Thực phẩm khô",
+    "productName": "Bún gạo",
+    "sku": "LAB-016",
+    "barcode": "10000016",
+    "sellingPrice": 13000,
+    "costPrice": 3000,
+    "stockQuantity": 4,
+    "unit": "Gói",
+    "description": "Bún gạo · Thực phẩm khô",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Thực phẩm khô",
+    "productName": "Nui ống",
+    "sku": "LAB-017",
+    "barcode": "10000017",
+    "sellingPrice": 13500,
+    "costPrice": 3000,
+    "stockQuantity": 5,
+    "unit": "Gói",
+    "description": "Nui ống · Thực phẩm khô",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Thực phẩm khô",
+    "productName": "Gạo thơm",
+    "sku": "LAB-018",
+    "barcode": "10000018",
+    "sellingPrice": 14000,
+    "costPrice": 3000,
+    "stockQuantity": 6,
+    "unit": "Gói",
+    "description": "Gạo thơm · Thực phẩm khô",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Thực phẩm khô",
+    "productName": "Miến dong",
+    "sku": "LAB-019",
+    "barcode": "10000019",
+    "sellingPrice": 14500,
+    "costPrice": 3000,
+    "stockQuantity": 7,
+    "unit": "Gói",
+    "description": "Miến dong · Thực phẩm khô",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Thực phẩm khô",
+    "productName": "Hạt điều",
+    "sku": "LAB-020",
+    "barcode": "10000020",
+    "sellingPrice": 15000,
+    "costPrice": 3000,
+    "stockQuantity": 8,
+    "unit": "Gói",
+    "description": "Hạt điều · Thực phẩm khô",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Thực phẩm khô",
+    "productName": "Đậu đỏ",
+    "sku": "LAB-021",
+    "barcode": "10000021",
+    "sellingPrice": 15500,
+    "costPrice": 3000,
+    "stockQuantity": 9,
+    "unit": "Gói",
+    "description": "Đậu đỏ · Thực phẩm khô",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Thực phẩm khô",
+    "productName": "Đậu xanh",
+    "sku": "LAB-022",
+    "barcode": "10000022",
+    "sellingPrice": 16000,
+    "costPrice": 3000,
+    "stockQuantity": 10,
+    "unit": "Gói",
+    "description": "Đậu xanh · Thực phẩm khô",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Thực phẩm khô",
+    "productName": "Yến mạch",
+    "sku": "LAB-023",
+    "barcode": "10000023",
+    "sellingPrice": 16500,
+    "costPrice": 3000,
+    "stockQuantity": 11,
+    "unit": "Gói",
+    "description": "Yến mạch · Thực phẩm khô",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Thực phẩm khô",
+    "productName": "Nấm hương",
+    "sku": "LAB-024",
+    "barcode": "10000024",
+    "sellingPrice": 17000,
+    "costPrice": 3000,
+    "stockQuantity": 0,
+    "unit": "Gói",
+    "description": "Nấm hương · Thực phẩm khô",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Thực phẩm khô",
+    "productName": "Bánh đa",
+    "sku": "LAB-025",
+    "barcode": "10000025",
+    "sellingPrice": 17500,
+    "costPrice": 3000,
+    "stockQuantity": 1,
+    "unit": "Gói",
+    "description": "Bánh đa · Thực phẩm khô",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Thực phẩm khô",
+    "productName": "Bột mì",
+    "sku": "LAB-026",
+    "barcode": "10000026",
+    "sellingPrice": 18000,
+    "costPrice": 3000,
+    "stockQuantity": 2,
+    "unit": "Gói",
+    "description": "Bột mì · Thực phẩm khô",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Thực phẩm khô",
+    "productName": "Bột năng",
+    "sku": "LAB-027",
+    "barcode": "10000027",
+    "sellingPrice": 18500,
+    "costPrice": 3000,
+    "stockQuantity": 3,
+    "unit": "Gói",
+    "description": "Bột năng · Thực phẩm khô",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Thực phẩm khô",
+    "productName": "Đường trắng",
+    "sku": "LAB-028",
+    "barcode": "10000028",
+    "sellingPrice": 19000,
+    "costPrice": 3000,
+    "stockQuantity": 4,
+    "unit": "Gói",
+    "description": "Đường trắng · Thực phẩm khô",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ gia dụng",
+    "productName": "Túi rác",
+    "sku": "LAB-029",
+    "barcode": "10000029",
+    "sellingPrice": 19500,
+    "costPrice": 3000,
+    "stockQuantity": 5,
+    "unit": "Gói",
+    "description": "Túi rác · Đồ gia dụng",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ gia dụng",
+    "productName": "Nước rửa chén",
+    "sku": "LAB-030",
+    "barcode": "10000030",
+    "sellingPrice": 20000,
+    "costPrice": 3000,
+    "stockQuantity": 6,
+    "unit": "Gói",
+    "description": "Nước rửa chén · Đồ gia dụng",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ gia dụng",
+    "productName": "Bột giặt",
+    "sku": "LAB-031",
+    "barcode": "10000031",
+    "sellingPrice": 20500,
+    "costPrice": 3000,
+    "stockQuantity": 7,
+    "unit": "Gói",
+    "description": "Bột giặt · Đồ gia dụng",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ gia dụng",
+    "productName": "Khăn giấy",
+    "sku": "LAB-032",
+    "barcode": "10000032",
+    "sellingPrice": 21000,
+    "costPrice": 3000,
+    "stockQuantity": 8,
+    "unit": "Gói",
+    "description": "Khăn giấy · Đồ gia dụng",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ gia dụng",
+    "productName": "Găng tay",
+    "sku": "LAB-033",
+    "barcode": "10000033",
+    "sellingPrice": 21500,
+    "costPrice": 3000,
+    "stockQuantity": 9,
+    "unit": "Gói",
+    "description": "Găng tay · Đồ gia dụng",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ gia dụng",
+    "productName": "Bàn chải",
+    "sku": "LAB-034",
+    "barcode": "10000034",
+    "sellingPrice": 22000,
+    "costPrice": 3000,
+    "stockQuantity": 10,
+    "unit": "Gói",
+    "description": "Bàn chải · Đồ gia dụng",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ gia dụng",
+    "productName": "Xà phòng",
+    "sku": "LAB-035",
+    "barcode": "10000035",
+    "sellingPrice": 22500,
+    "costPrice": 3000,
+    "stockQuantity": 11,
+    "unit": "Gói",
+    "description": "Xà phòng · Đồ gia dụng",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ gia dụng",
+    "productName": "Dầu gội",
+    "sku": "LAB-036",
+    "barcode": "10000036",
+    "sellingPrice": 23000,
+    "costPrice": 3000,
+    "stockQuantity": 0,
+    "unit": "Gói",
+    "description": "Dầu gội · Đồ gia dụng",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ gia dụng",
+    "productName": "Nước lau sàn",
+    "sku": "LAB-037",
+    "barcode": "10000037",
+    "sellingPrice": 23500,
+    "costPrice": 3000,
+    "stockQuantity": 1,
+    "unit": "Gói",
+    "description": "Nước lau sàn · Đồ gia dụng",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Đồ gia dụng",
+    "productName": "Miếng rửa chén",
+    "sku": "LAB-038",
+    "barcode": "10000038",
+    "sellingPrice": 24000,
+    "costPrice": 3000,
+    "stockQuantity": 2,
+    "unit": "Gói",
+    "description": "Miếng rửa chén · Đồ gia dụng",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Bánh kẹo",
+    "productName": "Kẹo sữa",
+    "sku": "LAB-039",
+    "barcode": "10000039",
+    "sellingPrice": 24500,
+    "costPrice": 3000,
+    "stockQuantity": 3,
+    "unit": "Gói",
+    "description": "Kẹo sữa · Bánh kẹo",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Bánh kẹo",
+    "productName": "Bánh quy sữa",
+    "sku": "LAB-040",
+    "barcode": "10000040",
+    "sellingPrice": 25000,
+    "costPrice": 3000,
+    "stockQuantity": 4,
+    "unit": "Gói",
+    "description": "Bánh quy sữa · Bánh kẹo",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Bánh kẹo",
+    "productName": "Kẹo dẻo",
+    "sku": "LAB-041",
+    "barcode": "10000041",
+    "sellingPrice": 25500,
+    "costPrice": 3000,
+    "stockQuantity": 5,
+    "unit": "Gói",
+    "description": "Kẹo dẻo · Bánh kẹo",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Bánh kẹo",
+    "productName": "Bánh gạo",
+    "sku": "LAB-042",
+    "barcode": "10000042",
+    "sellingPrice": 26000,
+    "costPrice": 3000,
+    "stockQuantity": 6,
+    "unit": "Gói",
+    "description": "Bánh gạo · Bánh kẹo",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Bánh kẹo",
+    "productName": "Bánh mì",
+    "sku": "LAB-043",
+    "barcode": "10000043",
+    "sellingPrice": 26500,
+    "costPrice": 3000,
+    "stockQuantity": 7,
+    "unit": "Gói",
+    "description": "Bánh mì · Bánh kẹo",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Bánh kẹo",
+    "productName": "Bánh bông lan",
+    "sku": "LAB-044",
+    "barcode": "10000044",
+    "sellingPrice": 27000,
+    "costPrice": 3000,
+    "stockQuantity": 8,
+    "unit": "Gói",
+    "description": "Bánh bông lan · Bánh kẹo",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Bánh kẹo",
+    "productName": "Bánh xốp",
+    "sku": "LAB-045",
+    "barcode": "10000045",
+    "sellingPrice": 27500,
+    "costPrice": 3000,
+    "stockQuantity": 9,
+    "unit": "Gói",
+    "description": "Bánh xốp · Bánh kẹo",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Bánh kẹo",
+    "productName": "Sô cô la",
+    "sku": "LAB-046",
+    "barcode": "10000046",
+    "sellingPrice": 28000,
+    "costPrice": 3000,
+    "stockQuantity": 10,
+    "unit": "Gói",
+    "description": "Sô cô la · Bánh kẹo",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Bánh kẹo",
+    "productName": "Kẹo bạc hà",
+    "sku": "LAB-047",
+    "barcode": "10000047",
+    "sellingPrice": 28500,
+    "costPrice": 3000,
+    "stockQuantity": 11,
+    "unit": "Gói",
+    "description": "Kẹo bạc hà · Bánh kẹo",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Bánh kẹo",
+    "productName": "Bánh bơ",
+    "sku": "LAB-048",
+    "barcode": "10000048",
+    "sellingPrice": 29000,
+    "costPrice": 3000,
+    "stockQuantity": 0,
+    "unit": "Gói",
+    "description": "Bánh bơ · Bánh kẹo",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Bánh kẹo",
+    "productName": "Hạt bí",
+    "sku": "LAB-049",
+    "barcode": "10000049",
+    "sellingPrice": 29500,
+    "costPrice": 3000,
+    "stockQuantity": 1,
+    "unit": "Gói",
+    "description": "Hạt bí · Bánh kẹo",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  },
+  {
+    "categoryName": "Bánh kẹo",
+    "productName": "Bánh chuối",
+    "sku": "LAB-050",
+    "barcode": "10000050",
+    "sellingPrice": 30000,
+    "costPrice": 3000,
+    "stockQuantity": 2,
+    "unit": "Gói",
+    "description": "Bánh chuối · Bánh kẹo",
+    "packaging": [
+      "1 thùng gồm 12 gói",
+      "Bán lẻ theo đơn vị"
+    ]
+  }
+]

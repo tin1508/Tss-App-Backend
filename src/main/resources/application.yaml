@@ -7,3 +7,7 @@ spring:
     password: ${DB_PASSWORD}
   profiles:
     active: local
+
+---
+spring.config.activate.on-profile: local
+tss.lab04.seed: ${TSS_LAB04_SEED:true}

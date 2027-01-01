@@ -9,6 +9,7 @@ import java.util.*;
 import jakarta.transaction.Transactional;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -26,6 +27,7 @@ import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import tin.dev.com.tss.common.exception.AppException;
 import tin.dev.com.tss.common.exception.ErrorCode;
+import tin.dev.com.tss.identity.api.OwnerAccess;
 import tin.dev.com.tss.identity.internal.dto.request.AuthenticationRequest;
 import tin.dev.com.tss.identity.internal.dto.request.IntrospectRequest;
 import tin.dev.com.tss.identity.internal.dto.request.LogoutRequest;
@@ -45,6 +47,7 @@ public class AuthenticationService {
     UserRepository userRepository;
     InvalidatedTokenRepository invalidatedTokenRepository;
     PasswordEncoder passwordEncoder;
+    ApplicationEventPublisher events;
 
     static String ACCESS_TOKEN = "access";
     static String REFRESH_TOKEN = "refresh";
@@ -69,11 +72,9 @@ public class AuthenticationService {
 
         try {
             var signedJWT = verifyToken(request.token(), false);
-            String username = signedJWT.getJWTClaimsSet()
-                    .getSubject();
-            isValid = userRepository.findByUsername(username)
-                    .map(User::isActive)
-                    .orElse(false);
+            String username = signedJWT.getJWTClaimsSet().getSubject();
+            isValid =
+                    userRepository.findByUsername(username).map(User::isActive).orElse(false);
         } catch (AppException ex) {
             isValid = false;
         }
@@ -82,9 +83,7 @@ public class AuthenticationService {
     }
 
     @Transactional
-    public AuthenticationResponse authenticate(
-            AuthenticationRequest request
-    ) {
+    public AuthenticationResponse authenticate(AuthenticationRequest request) {
         if (request.username() == null
                 || request.username().isBlank()
                 || request.password() == null
@@ -96,21 +95,18 @@ public class AuthenticationService {
 
         var user = userRepository
                 .findByEmailOrUsername(identifier, identifier)
-                .orElseThrow(() ->
-                        new AppException(ErrorCode.UNAUTHENTICATED));
+                .orElseThrow(() -> new AppException(ErrorCode.UNAUTHENTICATED));
 
-        boolean authenticated = passwordEncoder.matches(
-                request.password(),
-                user.getPassword()
-        );
+        boolean authenticated = passwordEncoder.matches(request.password(), user.getPassword());
 
         if (!authenticated) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
 
-        if(!user.isActive()){
+        if (!user.isActive()) {
             throw new AppException(ErrorCode.USER_NOT_ACTIVE);
         }
+        events.publishEvent(new OwnerAccess(user.getId()));
         var accessToken = generateAccessToken(user);
         var refreshToken = generateRefreshToken(user);
 
@@ -167,17 +163,13 @@ public class AuthenticationService {
         }
     }
 
-    private void consume(JWTClaimsSet claims){
+    private void consume(JWTClaimsSet claims) {
         int rows = invalidatedTokenRepository.consumeOnce(
-                claims.getJWTID(), claims.getExpirationTime().toInstant()
-        );
-        if(rows != 1) throw new AppException(ErrorCode.UNAUTHENTICATED);
+                claims.getJWTID(), claims.getExpirationTime().toInstant());
+        if (rows != 1) throw new AppException(ErrorCode.UNAUTHENTICATED);
     }
 
-    private SignedJWT verifyToken(
-            String token,
-            boolean isRefresh
-    ) throws JOSEException, ParseException {
+    private SignedJWT verifyToken(String token, boolean isRefresh) throws JOSEException, ParseException {
 
         if (token == null || token.isBlank()) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
@@ -192,15 +184,12 @@ public class AuthenticationService {
         }
 
         // 1. Validate signing algorithm
-        if (!JWSAlgorithm.HS512.equals(
-                signedJWT.getHeader().getAlgorithm())) {
+        if (!JWSAlgorithm.HS512.equals(signedJWT.getHeader().getAlgorithm())) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
 
         // 2. Validate signature
-        JWSVerifier verifier = new MACVerifier(
-                SIGNER_KEY.getBytes(StandardCharsets.UTF_8)
-        );
+        JWSVerifier verifier = new MACVerifier(SIGNER_KEY.getBytes(StandardCharsets.UTF_8));
 
         if (!signedJWT.verify(verifier)) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
@@ -220,9 +209,7 @@ public class AuthenticationService {
         }
 
         // 4. Validate token type
-        String expectedType = isRefresh
-                ? REFRESH_TOKEN
-                : ACCESS_TOKEN;
+        String expectedType = isRefresh ? REFRESH_TOKEN : ACCESS_TOKEN;
 
         if (!expectedType.equals(claims.getClaim("type"))) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
@@ -231,8 +218,7 @@ public class AuthenticationService {
         // 5. Validate expiration
         Date expiryTime = claims.getExpirationTime();
 
-        if (expiryTime == null
-                || !expiryTime.toInstant().isAfter(Instant.now())) {
+        if (expiryTime == null || !expiryTime.toInstant().isAfter(Instant.now())) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
 
@@ -240,8 +226,7 @@ public class AuthenticationService {
         String jwtId = claims.getJWTID();
         String subject = claims.getSubject();
 
-        if (jwtId == null || jwtId.isBlank()
-                || subject == null || subject.isBlank()) {
+        if (jwtId == null || jwtId.isBlank() || subject == null || subject.isBlank()) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
 
@@ -254,20 +239,13 @@ public class AuthenticationService {
     }
 
     private String generateAccessToken(User user) {
-        return generateToken(
-                user,
-                ACCESS_TOKEN,
-                ACCESS_TOKEN_DURATION
-        );
+        return generateToken(user, ACCESS_TOKEN, ACCESS_TOKEN_DURATION);
     }
 
     private String generateRefreshToken(User user) {
-        return generateToken(
-                user,
-                REFRESH_TOKEN,
-                REFRESH_TOKEN_DURATION
-        );
+        return generateToken(user, REFRESH_TOKEN, REFRESH_TOKEN_DURATION);
     }
+
     private String generateToken(User user, String tokenType, long expirationTime) {
         // create header and use HS512 to sign token
         JWSHeader header = new JWSHeader(JWSAlgorithm.HS512);

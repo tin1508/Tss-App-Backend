@@ -3,6 +3,7 @@ package tin.dev.com.tss.category.internal.dto.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Null;
 import jakarta.validation.constraints.Size;
+
 import lombok.*;
 
 public record CategoryUpdateRequest(

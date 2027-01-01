@@ -8,10 +8,7 @@ public record RegisterStoreOwnerRequest(
         @NotBlank(message = "Email is required") @Email(message = "INVALID_EMAIL_FORMAT") String email,
         @NotBlank(message = "Full name is required") String fullName,
         @NotBlank(message = "Phone number is required") String phoneNumber,
-
-        @NotBlank(message = "PASSWORD_REQUIRED")
-        @Size(min = 8, message = "INVALID_PASSWORD")
-        String password,
+        @NotBlank(message = "PASSWORD_REQUIRED") @Size(min = 8, message = "INVALID_PASSWORD") String password,
         @Email(message = "INVALID_EMAIL_FORMAT") String storeEmail,
         @NotBlank(message = "Store name is required") String storeName,
         String avatarUrl,
@@ -20,8 +17,8 @@ public record RegisterStoreOwnerRequest(
                 String location,
         @Size(max = 100, message = "Store business hour must not exceed 100 characters") String businessHours,
         String storePicture) {
-        public RegisterStoreOwnerRequest{
-            if(email != null) email = email.strip();
-            if (phoneNumber != null) phoneNumber = phoneNumber.strip();
-        }
+    public RegisterStoreOwnerRequest {
+        if (email != null) email = email.strip();
+        if (phoneNumber != null) phoneNumber = phoneNumber.strip();
+    }
 }

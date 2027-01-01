@@ -27,26 +27,24 @@ public class ProductApiImpl implements ProductApi {
     @Override
     @Transactional(readOnly = true)
     public ProductSummary getProductById(String productId) {
-        return productRepository
-                .findById(productId)
-                .map(ProductApiImpl::toSummary)
+        var store = storeApi.getCurrentStore();
+        var product = productRepository
+                .findByIdAndStoreId(productId, store.id())
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_EXISTED));
+        categoryApi.requireAccessible(product.getCategoryId(), store.ownerId());
+        return toSummary(product);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductSummary> getProductsByIds(
-            Collection<String> productIds
-    ) {
+    public List<ProductSummary> getProductsByIds(Collection<String> productIds) {
         if (productIds == null || productIds.isEmpty()) {
             return List.of();
         }
 
         var store = storeApi.getCurrentStore();
 
-        var categoryIds = categoryApi
-                .getAccessibleCategories(store.ownerId())
-                .stream()
+        var categoryIds = categoryApi.getAccessibleCategories(store.ownerId()).stream()
                 .map(CategorySummary::id)
                 .toList();
 
@@ -54,13 +52,7 @@ public class ProductApiImpl implements ProductApi {
             return List.of();
         }
 
-        return productRepository
-                .findByStoreIdAndIdInAndCategoryIdIn(
-                        store.id(),
-                        productIds,
-                        categoryIds
-                )
-                .stream()
+        return productRepository.findByStoreIdAndIdInAndCategoryIdIn(store.id(), productIds, categoryIds).stream()
                 .map(ProductApiImpl::toSummary)
                 .toList();
     }
@@ -79,6 +71,7 @@ public class ProductApiImpl implements ProductApi {
                 p.getCategoryId(),
                 p.getUnit(),
                 p.getDescription(),
-                p.getImageUrl());
+                p.getImageUrl(),
+                p.getSellingPrice());
     }
 }

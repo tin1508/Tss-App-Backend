@@ -25,7 +25,7 @@ public enum ErrorCode {
     ROLE_NOT_EXISTED("USER_005", "Role is not existed", HttpStatus.NOT_FOUND),
     USER_NOT_ACTIVE("USER_006", "User is not active", HttpStatus.CONFLICT),
 
-    //RBAC
+    // RBAC
     RBAC_INVALID("RBAC_001", "Invalid role or permission", HttpStatus.BAD_REQUEST),
     RBAC_RESERVED("RBAC_002", "Reserved or existing name", HttpStatus.CONFLICT),
 
@@ -42,9 +42,11 @@ public enum ErrorCode {
     CATEGORY_NOT_EXISTED("CATEGORY_002", "Category is not existed", HttpStatus.NOT_FOUND),
     CATEGORY_PARENT_INVALID("CATEGORY_003", "Parent must be a root category", HttpStatus.BAD_REQUEST),
     CATEGORY_IN_USE("CATEGORY_004", "Category has children or products", HttpStatus.CONFLICT),
+    ORDER_CLOSED("ORDER_002", "Only pending orders can be edited", HttpStatus.CONFLICT),
+    ORDER_PRICE_CHANGED("ORDER_003", "Product price has changed", HttpStatus.CONFLICT),
+    INVALID_ORDER_ITEM("ORDER_004", "Invalid order item", HttpStatus.BAD_REQUEST),
     // Order Item
     ORDER_ITEM_NOT_EXISTED("ORDER_ITEM_001", "Order item is not existed", HttpStatus.NOT_FOUND);
-
 
     String code;
     String message;

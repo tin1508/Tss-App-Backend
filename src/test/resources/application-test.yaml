@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:tss_test;MODE=PostgreSQL
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+jwt:
+  signerKey: "test-only-key-for-in-memory-spring-context-0123456789-0123456789-0123456789"
+  access-token-duration: 900
+  refresh-token-duration: 604800
+
+admin:
+  email: admin@example.test
+  password: "test-only-password"

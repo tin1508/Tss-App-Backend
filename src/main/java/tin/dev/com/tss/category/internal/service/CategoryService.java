@@ -1,19 +1,16 @@
 package tin.dev.com.tss.category.internal.service;
 
-import java.sql.SQLException;
 import java.util.List;
-
 import java.util.stream.Collectors;
 
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.transaction.annotation.Transactional;
 import tin.dev.com.tss.category.internal.dto.request.CategoryCreationRequest;
 import tin.dev.com.tss.category.internal.dto.request.CategoryUpdateRequest;
 import tin.dev.com.tss.category.internal.dto.response.CategoryResponse;
@@ -41,13 +38,11 @@ public class CategoryService {
     public CategoryResponse createCategory(CategoryCreationRequest request) {
         String ownerId = owner();
         String parentId = request.parentId();
-        if(parentId != null){
+        if (parentId != null) {
             if (parentId.isBlank()) throw new AppException(ErrorCode.CATEGORY_PARENT_INVALID);
             Category parent = visible(parentId, ownerId);
-            if (parent.getParentId() != null)
-                throw new AppException(ErrorCode.CATEGORY_PARENT_INVALID);
+            if (parent.getParentId() != null) throw new AppException(ErrorCode.CATEGORY_PARENT_INVALID);
         }
-
 
         checkName(ownerId, parentId, request.categoryName(), null);
         var category = Category.builder()
@@ -58,7 +53,6 @@ public class CategoryService {
                 .build();
         return categoryMapper.toCategoryResponse(categoryRepository.save(category));
     }
-
 
     @PreAuthorize("hasAuthority('VIEW_CATEGORY')")
     public List<CategoryResponse> getCategories() {
@@ -73,11 +67,13 @@ public class CategoryService {
     @PreAuthorize("hasAuthority('VIEW_CATEGORY')")
     public List<CategoryTreeResponse> getTree() {
         var all = rows(owner());
-        var children = all.stream().filter(c -> c.parentId() != null)
+        var children = all.stream()
+                .filter(c -> c.parentId() != null)
                 .collect(Collectors.groupingBy(CategoryResponse::parentId));
-        return all.stream().filter(c -> c.parentId() == null)
-                .map(c -> new CategoryTreeResponse(c.id(), c.categoryName(), c.icon(),
-                        children.getOrDefault(c.id(), List.of())))
+        return all.stream()
+                .filter(c -> c.parentId() == null)
+                .map(c -> new CategoryTreeResponse(
+                        c.id(), c.categoryName(), c.icon(), children.getOrDefault(c.id(), List.of())))
                 .toList();
     }
 
@@ -85,9 +81,8 @@ public class CategoryService {
     @PreAuthorize("hasAuthority('UPDATE_CATEGORY')")
     public CategoryResponse updateCategory(String categoryId, CategoryUpdateRequest request) {
         Category category = owned(categoryId, owner());
-        checkName(category.getOwnerId(), category.getParentId(),
-                request.categoryName(), categoryId);
-        if(request.categoryName() != null && !request.categoryName().equals(category.getCategoryName()))
+        checkName(category.getOwnerId(), category.getParentId(), request.categoryName(), categoryId);
+        if (request.categoryName() != null && !request.categoryName().equals(category.getCategoryName()))
             category.rename(request.categoryName());
         return categoryMapper.toCategoryResponse(category);
     }
@@ -101,8 +96,7 @@ public class CategoryService {
         Category category = owned(categoryId, ownerId);
 
         // Check whether category contains subcategories
-        if (categoryRepository.existsByOwnerIdAndParentId(
-                ownerId, categoryId)) {
+        if (categoryRepository.existsByOwnerIdAndParentId(ownerId, categoryId)) {
             throw new AppException(ErrorCode.CATEGORY_IN_USE);
         }
 
@@ -115,30 +109,38 @@ public class CategoryService {
     }
 
     private List<CategoryResponse> rows(String ownerId) {
-        return categoryRepository.findVisible(ownerId)
-                .stream().map(categoryMapper::toCategoryResponse).toList();
+        return categoryRepository.findVisible(ownerId).stream()
+                .map(categoryMapper::toCategoryResponse)
+                .toList();
     }
 
-    private String owner(){
+    private String owner() {
         String id = storeApi.getCurrentStore().ownerId();
         if (id == null || id.isBlank()) throw new AppException(ErrorCode.UNAUTHORIZED);
         return id;
     }
+
     private Category visible(String id, String ownerId) {
-        return categoryRepository.findVisibleById(id, ownerId)
+        return categoryRepository
+                .findVisibleById(id, ownerId)
                 .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_EXISTED));
     }
 
-    private Category owned(String id, String ownerId){
-        return categoryRepository.findByIdAndOwnerId(id, ownerId)
+    private Category owned(String id, String ownerId) {
+        return categoryRepository
+                .findByIdAndOwnerId(id, ownerId)
                 .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_EXISTED));
     }
 
     private void checkName(String ownerId, String parentId, String name, String currentId) {
-        if (categoryRepository.findByOwnerIdAndParentIdAndCategoryNameIgnoreCase(null, parentId, name).isPresent())
-            throw new AppException(ErrorCode.CATEGORY_NAME_EXISTED);
-        categoryRepository.findByOwnerIdAndParentIdAndCategoryNameIgnoreCase(ownerId, parentId, name)
+        if (categoryRepository
+                .findByOwnerIdAndParentIdAndCategoryNameIgnoreCase(null, parentId, name)
+                .isPresent()) throw new AppException(ErrorCode.CATEGORY_NAME_EXISTED);
+        categoryRepository
+                .findByOwnerIdAndParentIdAndCategoryNameIgnoreCase(ownerId, parentId, name)
                 .filter(other -> !other.getId().equals(currentId))
-                .ifPresent(other -> { throw new AppException(ErrorCode.CATEGORY_NAME_EXISTED); });
+                .ifPresent(other -> {
+                    throw new AppException(ErrorCode.CATEGORY_NAME_EXISTED);
+                });
     }
 }

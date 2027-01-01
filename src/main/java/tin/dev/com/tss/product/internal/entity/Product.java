@@ -13,14 +13,12 @@ import lombok.experimental.FieldDefaults;
 @Setter
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@Table(name = "products", uniqueConstraints = {
-        @UniqueConstraint(
-                columnNames = {"store_id", "sku"}
-        ),
-        @UniqueConstraint(
-                columnNames = {"store_id", "barcode"}
-        )
-})
+@Table(
+        name = "products",
+        uniqueConstraints = {
+            @UniqueConstraint(columnNames = {"store_id", "sku"}),
+            @UniqueConstraint(columnNames = {"store_id", "barcode"})
+        })
 @Entity
 public class Product {
 
@@ -65,10 +63,18 @@ public class Product {
     Instant updatedAt;
 
     @Builder
-    private Product(String sku, String productName, String barcode,
-                    BigDecimal costPrice, BigDecimal sellingPrice,
-                    String unit, String description, String imageUrl,
-                    List<String> packaging, String storeId, String categoryId){
+    private Product(
+            String sku,
+            String productName,
+            String barcode,
+            BigDecimal costPrice,
+            BigDecimal sellingPrice,
+            String unit,
+            String description,
+            String imageUrl,
+            List<String> packaging,
+            String storeId,
+            String categoryId) {
         this.sku = sku;
         this.productName = productName;
         this.barcode = barcode;
@@ -80,17 +86,16 @@ public class Product {
         this.packaging = packaging;
         this.storeId = storeId;
         this.categoryId = categoryId;
-
     }
 
     @PrePersist
-    void onCreate(){
+    void onCreate() {
         this.createdAt = Instant.now();
         this.updatedAt = Instant.now();
     }
 
     @PreUpdate
-    void onUpdate(){
+    void onUpdate() {
         this.updatedAt = Instant.now();
     }
 }

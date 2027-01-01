@@ -1,6 +1,5 @@
 package tin.dev.com.tss.product.internal.controller;
 
-
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -36,8 +35,8 @@ public class ProductController {
     }
 
     @PutMapping("/{productId}")
-    ApiResponse<ProductResponse> updateItem(@PathVariable String productId,
-                                            @RequestBody @Valid ProductUpdateRequest request) {
+    ApiResponse<ProductResponse> updateItem(
+            @PathVariable String productId, @RequestBody @Valid ProductUpdateRequest request) {
         return ApiResponse.<ProductResponse>builder()
                 .result(productService.updateProduct(productId, request))
                 .build();
@@ -60,7 +59,8 @@ public class ProductController {
             @RequestParam(defaultValue = "false") boolean inStock) {
         var q = new ProductQuery(page, size, keyword, categoryId, sortBy, order, inStock);
         return ApiResponse.<PagedResponse<ProductListResponse>>builder()
-                .result(productService.getProducts(q)).build();
+                .result(productService.getProducts(q))
+                .build();
     }
 
     @GetMapping("/{productId}")
